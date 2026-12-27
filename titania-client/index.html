@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Titania Cashflow</title>
+  <title>Titania Cashflow v0.2.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,7 +35,7 @@
 <body class="bg-slate-50 text-zinc-900 antialiased min-h-screen flex flex-col">
 
   <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-20 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full px-2 sm:px-0 pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-20 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full px-2 sm:px-0 pointer-events-none"></div>
 
   <div class="flex flex-1 min-h-screen">
 
@@ -50,9 +50,9 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="font-bold text-zinc-900 tracking-tight truncate">Titania</span>
-            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">Personal</span>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">v0.2.0</span>
           </div>
-          <p class="text-[11px] text-slate-400 truncate">Cashflow Tracker</p>
+          <p class="text-[11px] text-slate-400 truncate">Personal Cashflow</p>
         </div>
       </div>
 
@@ -61,6 +61,10 @@
         <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 hover:text-zinc-900 transition">
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" /></svg>
           Dashboard
+        </button>
+        <button onclick="navigate('savings')" data-nav="savings" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 hover:text-zinc-900 transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          Tabungan
         </button>
         <button onclick="navigate('transactions')" data-nav="transactions" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 hover:text-zinc-900 transition">
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg>
@@ -74,10 +78,14 @@
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" /><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z" /></svg>
           Kategori
         </button>
+        <button onclick="navigate('ai')" data-nav="ai" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 hover:text-zinc-900 transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" /></svg>
+          AI Audit
+        </button>
 
         <div class="pt-4 mt-4 border-t border-slate-100">
           <p class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Developer</p>
-          <a id="sidebar-swagger-link" href="http://api.titania.eve/docs" target="_blank" rel="noopener noreferrer" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 hover:text-zinc-900 transition">
+          <a id="sidebar-swagger-link" href="https://api.titania.web.id/docs" target="_blank" rel="noopener noreferrer" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 hover:text-zinc-900 transition">
             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" /></svg>
             Swagger Docs
             <span class="ml-auto text-[10px] font-mono bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">/docs</span>
@@ -108,7 +116,7 @@
             </div>
             <div class="min-w-0">
               <p class="font-bold text-sm text-zinc-900 lg:hidden truncate">Titania Cashflow</p>
-              <p class="hidden lg:block text-xs font-medium text-slate-500">Titania API v0.0.1 &middot; Personal Finance</p>
+              <p class="hidden lg:block text-xs font-medium text-slate-500">Titania API <span id="header-version">v0.2.0</span> &middot; Personal Finance</p>
             </div>
           </div>
 
@@ -141,7 +149,12 @@
               <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Ringkasan Keuangan</h1>
               <p class="text-sm text-slate-500 mt-0.5"><span id="dash-last-updated">Memuat data...</span></p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="summary-days" onchange="fetchSummaryAndRender()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-700 outline-none">
+                <option value="7">7 Hari</option>
+                <option value="30" selected>30 Hari</option>
+                <option value="90">90 Hari</option>
+              </select>
               <button onclick="openWalletModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
                 + Wallet
               </button>
@@ -152,52 +165,63 @@
             </div>
           </div>
 
-          <!-- 4 KPI Cards -->
+          <!-- 4 Primary Balance KPI Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="bg-zinc-900 text-white rounded-2xl p-5 shadow-sm border border-zinc-800">
-              <p class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Total Saldo</p>
-              <p id="kpi-total-balance" class="text-2xl font-bold mt-2 tabular-nums">Rp 0</p>
-              <p id="kpi-wallet-count" class="text-[11px] text-zinc-400 mt-2">0 wallet terdaftar</p>
+              <p class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Bebas Pakai (Networth)</p>
+              <p id="kpi-free" class="text-2xl font-bold mt-2 tabular-nums">Rp 0</p>
+              <p class="text-[11px] text-zinc-400 mt-2">Wallet + tabungan tidak terkunci</p>
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
-              <div class="flex items-center justify-between">
-                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Pemasukan</p>
-                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m0 0l6.75-6.75M12 19.5l-6.75-6.75" /></svg>
-                </span>
-              </div>
-              <p id="kpi-income" class="text-2xl font-bold text-emerald-600 mt-2 tabular-nums">Rp 0</p>
-              <p class="text-[11px] text-slate-400 mt-1.5">Total Income</p>
+              <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Keseluruhan</p>
+              <p id="kpi-total-balance" class="text-2xl font-bold text-zinc-900 mt-2 tabular-nums">Rp 0</p>
+              <p id="kpi-wallet-saving-meta" class="text-[11px] text-slate-400 mt-2">Wallet + Tabungan</p>
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
-              <div class="flex items-center justify-between">
-                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Pengeluaran</p>
-                <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19.5v-15m0 0l-6.75 6.75M12 4.5l6.75 6.75" /></svg>
-                </span>
-              </div>
-              <p id="kpi-expense" class="text-2xl font-bold text-rose-600 mt-2 tabular-nums">Rp 0</p>
-              <p class="text-[11px] text-slate-400 mt-1.5">Total Expense</p>
+              <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Tabungan Terkunci</p>
+              <p id="kpi-locked" class="text-2xl font-bold text-amber-600 mt-2 tabular-nums">Rp 0</p>
+              <p id="kpi-saving-count" class="text-[11px] text-slate-400 mt-2">0 pos tabungan</p>
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
-              <div class="flex items-center justify-between">
-                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Arus Kas Bersih</p>
-                <span class="w-8 h-8 rounded-lg bg-slate-100 text-zinc-700 flex items-center justify-center">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" /></svg>
-                </span>
-              </div>
+              <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Arus Kas Bersih (<span id="kpi-days-label">30</span>h)</p>
               <p id="kpi-net" class="text-2xl font-bold text-zinc-900 mt-2 tabular-nums">Rp 0</p>
-              <p class="text-[11px] text-slate-400 mt-1.5">Income + Refund &minus; Expense</p>
+              <p id="kpi-inc-exp-meta" class="text-[11px] text-slate-400 mt-2 truncate">In Rp 0 · Out Rp 0</p>
+            </div>
+          </div>
+
+          <!-- Summary Statistics Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white rounded-xl border border-slate-200/80 px-4 py-3">
+              <p class="text-[11px] text-slate-500">Rata-rata Harian (Expense)</p>
+              <p id="stat-daily-avg" class="text-sm font-bold text-zinc-900 tabular-nums mt-0.5">Rp 0</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200/80 px-4 py-3">
+              <p class="text-[11px] text-slate-500">Median Expense</p>
+              <p id="stat-median" class="text-sm font-bold text-zinc-900 tabular-nums mt-0.5">Rp 0</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200/80 px-4 py-3">
+              <p class="text-[11px] text-slate-500">Expense Tertinggi</p>
+              <p id="stat-max" class="text-sm font-bold text-rose-600 tabular-nums mt-0.5">Rp 0</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200/80 px-4 py-3">
+              <p class="text-[11px] text-slate-500">Refund (<span id="stat-days-label">30</span>h)</p>
+              <p id="stat-refund" class="text-sm font-bold text-sky-600 tabular-nums mt-0.5">Rp 0</p>
             </div>
           </div>
 
           <!-- Dynamic Wallets Grid -->
-          <div id="wallets-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-semibold text-zinc-900">Daftar Wallet</h2>
+              <span class="text-[11px] text-slate-400">Klik ikon edit/hapus di kartu wallet</span>
+            </div>
+            <div id="wallets-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
 
-          <!-- Chart -->
+          <!-- Charts -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
               <div class="flex items-center justify-between mb-4">
@@ -214,7 +238,7 @@
             <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col">
               <div class="mb-4">
                 <h2 class="text-base font-semibold text-zinc-900">Pengeluaran per Kategori</h2>
-                <p class="text-xs text-slate-500">Dari riwayat transaksi aktif</p>
+                <p class="text-xs text-slate-500">Data dari <code class="font-mono text-[11px]">GET /summary</code></p>
               </div>
               <div class="relative h-56 w-full flex-1 flex items-center justify-center">
                 <canvas id="chart-category"></canvas>
@@ -235,12 +259,42 @@
           </div>
         </section>
 
-        <!-- VIEW 2: TRANSAKSI -->
+        <!-- VIEW 2: SAVINGS (MULTI-TABUNGAN) -->
+        <section id="view-savings" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Multi-Tabungan</h1>
+              <p class="text-sm text-slate-500 mt-0.5">Pisahkan uang jajan, skincare, kost, dan pos khusus lainnya.</p>
+            </div>
+            <button onclick="openSavingModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-sm transition">
+              + Pos Tabungan
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+              <p class="text-xs text-slate-500">Total Semua Tabungan</p>
+              <p id="sav-kpi-total" class="text-xl font-bold text-zinc-900 tabular-nums mt-1">Rp 0</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+              <p class="text-xs text-slate-500">Terkunci (Dipisah)</p>
+              <p id="sav-kpi-locked" class="text-xl font-bold text-amber-600 tabular-nums mt-1">Rp 0</p>
+            </div>
+            <div class="bg-zinc-900 text-white rounded-2xl p-4 shadow-sm">
+              <p class="text-xs text-zinc-400">Uang Bebas Pakai</p>
+              <p id="sav-kpi-free" class="text-xl font-bold tabular-nums mt-1">Rp 0</p>
+            </div>
+          </div>
+
+          <div id="savings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- VIEW 3: TRANSAKSI -->
         <section id="view-transactions" class="hidden space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Riwayat Transaksi</h1>
-              <p class="text-sm text-slate-500 mt-0.5">Filter langsung dari API (<code class="font-mono text-xs">wallet_id</code>, <code class="font-mono text-xs">type</code>)</p>
+              <p class="text-sm text-slate-500 mt-0.5">Filter dari API (<code class="font-mono text-xs">wallet_id</code>, <code class="font-mono text-xs">category_id</code>, <code class="font-mono text-xs">type</code>) serta edit/hapus.</p>
             </div>
             <div class="flex items-center gap-2">
               <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
@@ -252,7 +306,7 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div class="lg:col-span-2 relative">
               <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
               <input id="filter-search" oninput="renderTransactionsTable()" type="text" placeholder="Cari nama atau catatan..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-xs" />
@@ -268,6 +322,9 @@
             <select id="filter-wallet" onchange="fetchHistoryFromApi()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium text-slate-700 outline-none">
               <option value="">Semua Wallet</option>
             </select>
+            <select id="filter-category" onchange="fetchHistoryFromApi()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium text-slate-700 outline-none">
+              <option value="">Semua Kategori</option>
+            </select>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
@@ -282,6 +339,7 @@
                     <th class="py-3 px-4">Tanggal</th>
                     <th class="py-3 px-4 hidden md:table-cell">Rating</th>
                     <th class="py-3 px-4 text-right">Nominal</th>
+                    <th class="py-3 px-4 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="tx-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -294,7 +352,7 @@
           </div>
         </section>
 
-        <!-- VIEW 3: TRANSFER -->
+        <!-- VIEW 4: TRANSFER -->
         <section id="view-transfer" class="hidden space-y-5 max-w-2xl">
           <div>
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Transfer Antar Wallet</h1>
@@ -350,11 +408,11 @@
           </div>
         </section>
 
-        <!-- VIEW 4: KATEGORI -->
+        <!-- VIEW 5: KATEGORI -->
         <section id="view-categories" class="hidden space-y-5 max-w-2xl">
           <div>
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Kategori Transaksi</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Kelola daftar kategori dari <code class="font-mono text-xs">GET /categories</code> &amp; <code class="font-mono text-xs">POST /categories</code></p>
+            <p class="text-sm text-slate-500 mt-0.5">Tambah, ubah (<code class="font-mono text-xs">PATCH</code>), atau hapus (<code class="font-mono text-xs">DELETE</code>) kategori.</p>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
@@ -369,6 +427,46 @@
           </div>
         </section>
 
+        <!-- VIEW 6: AI AUDIT -->
+        <section id="view-ai" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">AI Financial Audit</h1>
+              <p class="text-sm text-slate-500 mt-0.5">Analisis otomatis lewat <code class="font-mono text-xs">POST /ai/audit</code> &amp; riwayat <code class="font-mono text-xs">GET /ai/logs</code></p>
+            </div>
+            <button onclick="fetchAiLogs()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+              Refresh Logs
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="button" id="ai-mode-daily" onclick="setAiMode('daily')" class="p-3.5 rounded-xl border text-left transition bg-zinc-900 border-zinc-900 text-white">
+                <p class="text-xs font-bold">Daily Check</p>
+                <p class="text-[11px] opacity-80 mt-0.5">Cepat &amp; rutin (7 hari terakhir &middot; gemini-3.5-flash-lite)</p>
+              </button>
+              <button type="button" id="ai-mode-deep" onclick="setAiMode('deep')" class="p-3.5 rounded-xl border text-left transition bg-white border-slate-200 text-zinc-700 hover:bg-slate-50">
+                <p class="text-xs font-bold">Deep Audit</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Mendalam (30 hari terakhir &middot; gemini-3.8-flash)</p>
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1.5">Pertanyaan / Fokus Audit (Opsional)</label>
+              <textarea id="ai-question" rows="2" placeholder="Kosongkan untuk prompt audit standar, atau tanya misal: 'Pengeluaran makan saya minggu ini wajar tidak?'" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm"></textarea>
+            </div>
+
+            <button onclick="runAiAudit()" id="ai-run-btn" class="px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-sm transition">
+              Jalankan Audit AI
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <h2 class="text-sm font-semibold text-zinc-900">Riwayat Log Audit</h2>
+            <div id="ai-logs-list" class="space-y-3"></div>
+          </div>
+        </section>
+
       </main>
     </div>
   </div>
@@ -379,6 +477,10 @@
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" /></svg>
       <span class="text-[10px] font-medium">Ringkasan</span>
     </button>
+    <button onclick="navigate('savings')" data-bnav="savings" class="bnav-item flex flex-col items-center justify-center gap-1 flex-1 py-1 text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      <span class="text-[10px] font-medium">Tabungan</span>
+    </button>
     <button onclick="navigate('transactions')" data-bnav="transactions" class="bnav-item flex flex-col items-center justify-center gap-1 flex-1 py-1 text-slate-500">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm0 5.25h.007v.008H3.75V12zm0 5.25h.007v.008H3.75v-.008z" /></svg>
       <span class="text-[10px] font-medium">Transaksi</span>
@@ -387,19 +489,19 @@
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" /></svg>
       <span class="text-[10px] font-medium">Transfer</span>
     </button>
-    <button onclick="navigate('categories')" data-bnav="categories" class="bnav-item flex flex-col items-center justify-center gap-1 flex-1 py-1 text-slate-500">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" /></svg>
-      <span class="text-[10px] font-medium">Kategori</span>
+    <button onclick="navigate('ai')" data-bnav="ai" class="bnav-item flex flex-col items-center justify-center gap-1 flex-1 py-1 text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" /></svg>
+      <span class="text-[10px] font-medium">AI Audit</span>
     </button>
   </nav>
 
-  <!-- Modal: Tambah Transaksi (POST /add) -->
+  <!-- Modal: Tambah / Edit Transaksi -->
   <div id="tx-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm overflow-y-auto">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg my-auto overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <h3 class="font-bold text-zinc-900">Tambah Transaksi</h3>
-          <p class="text-[11px] text-slate-500">Sesuai schema <code class="font-mono">TransactionCreate</code></p>
+          <h3 id="tx-modal-title" class="font-bold text-zinc-900">Tambah Transaksi</h3>
+          <p class="text-[11px] text-slate-500">Sesuai schema <code class="font-mono">TransactionCreate / Update</code></p>
         </div>
         <button onclick="closeTxModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-zinc-700 hover:bg-slate-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -407,6 +509,7 @@
       </div>
 
       <form id="tx-form" onsubmit="handleTxSubmit(event)" class="p-5 space-y-4">
+        <input type="hidden" id="tx-edit-id" value="" />
         <div class="grid grid-cols-3 gap-2">
           <button type="button" id="m-type-income" onclick="setModalType('Income')" class="py-2.5 rounded-xl text-xs font-semibold border transition">Income</button>
           <button type="button" id="m-type-expense" onclick="setModalType('Expense')" class="py-2.5 rounded-xl text-xs font-semibold border transition">Expense</button>
@@ -447,32 +550,138 @@
 
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
           <button type="button" onclick="closeTxModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
-          <button type="submit" id="tx-submit-btn" class="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 shadow-sm">Simpan Transaksi</button>
+          <button type="submit" id="tx-submit-btn" class="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 shadow-sm">Simpan</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal: Tambah Wallet (POST /wallets) -->
+  <!-- Modal: Tambah / Edit Wallet -->
   <div id="wallet-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-bold text-zinc-900">Tambah Wallet</h3>
+        <h3 id="wallet-modal-title" class="font-bold text-zinc-900">Tambah Wallet</h3>
         <button onclick="closeWalletModal()" class="p-1 rounded-lg text-slate-400 hover:text-zinc-700 hover:bg-slate-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
       </div>
-      <form onsubmit="handleCreateWallet(event)" class="p-5 space-y-4">
+      <form onsubmit="handleWalletSubmit(event)" class="p-5 space-y-4">
+        <input type="hidden" id="wallet-edit-id" value="" />
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Nama Wallet</label>
-          <input id="new-wallet-name" required maxlength="50" type="text" placeholder="Contoh: Cash atau GoPay" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm" />
+          <input id="wallet-name-input" required maxlength="50" type="text" placeholder="Contoh: Cash atau GoPay" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Saldo Awal (IDR)</label>
-          <input id="new-wallet-balance" oninput="formatCurrencyInput(this)" type="text" inputmode="numeric" placeholder="0" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm font-bold tabular-nums" />
+          <label class="block text-xs font-medium text-slate-600 mb-1">Saldo (IDR)</label>
+          <input id="wallet-balance-input" oninput="formatCurrencyInput(this)" type="text" inputmode="numeric" placeholder="0" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm font-bold tabular-nums" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeWalletModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah / Edit Saving -->
+  <div id="saving-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="saving-modal-title" class="font-bold text-zinc-900">Tambah Pos Tabungan</h3>
+        <button onclick="closeSavingModal()" class="p-1 rounded-lg text-slate-400 hover:text-zinc-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <form onsubmit="handleSavingSubmit(event)" class="p-5 space-y-4">
+        <input type="hidden" id="saving-edit-id" value="" />
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nama Tabungan</label>
+          <input id="saving-name-input" required maxlength="50" type="text" placeholder="Contoh: Kost, Skincare, Uang Jajan" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Saldo Awal (IDR)</label>
+            <input id="saving-balance-input" oninput="formatCurrencyInput(this)" type="text" inputmode="numeric" placeholder="0" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm font-bold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Target (Opsional)</label>
+            <input id="saving-target-input" oninput="formatCurrencyInput(this)" type="text" inputmode="numeric" placeholder="0" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm font-bold tabular-nums" />
+          </div>
+        </div>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
+          <input id="saving-locked-input" type="checkbox" checked class="w-4 h-4 accent-zinc-900" />
+          <div>
+            <p class="text-xs font-semibold text-zinc-900">Kunci Saldo (is_locked)</p>
+            <p class="text-[11px] text-slate-500">Saldo ini dipisahkan dari Uang Bebas Pakai.</p>
+          </div>
+        </label>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Catatan (Opsional)</label>
+          <input id="saving-notes-input" type="text" placeholder="Contoh: Jatuh tempo tiap tanggal 5" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeSavingModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Alokasi / Tarik Saving -->
+  <div id="allocate-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-zinc-900">Alokasi Tabungan</h3>
+          <p id="alloc-saving-name" class="text-[11px] text-slate-500"></p>
+        </div>
+        <button onclick="closeAllocateModal()" class="p-1 rounded-lg text-slate-400 hover:text-zinc-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <form onsubmit="handleAllocateSubmit(event)" class="p-5 space-y-4">
+        <input type="hidden" id="alloc-saving-id" value="" />
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="alloc-dir-deposit" onclick="setAllocDir('deposit')" class="py-2 rounded-xl text-xs font-semibold border transition">Setor (Deposit)</button>
+          <button type="button" id="alloc-dir-withdraw" onclick="setAllocDir('withdraw')" class="py-2 rounded-xl text-xs font-semibold border transition">Tarik (Withdraw)</button>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Wallet</label>
+          <select id="alloc-wallet" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 outline-none text-xs font-medium"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nominal (IDR)</label>
+          <input id="alloc-amount" required oninput="formatCurrencyInput(this)" type="text" inputmode="numeric" placeholder="0" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:border-zinc-900 outline-none text-sm font-bold tabular-nums" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Catatan (Opsional)</label>
+          <input id="alloc-notes" type="text" placeholder="Contoh: Sisihkan uang kost" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 outline-none text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAllocateModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800">Proses</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Kategori -->
+  <div id="category-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-zinc-900">Edit Kategori</h3>
+        <button onclick="closeCategoryModal()" class="p-1 rounded-lg text-slate-400 hover:text-zinc-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <form onsubmit="handleCategoryUpdateSubmit(event)" class="p-5 space-y-4">
+        <input type="hidden" id="cat-edit-id" value="" />
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nama Kategori</label>
+          <input id="cat-edit-name" required maxlength="50" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeCategoryModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
           <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800">Simpan</button>
         </div>
       </form>
@@ -491,8 +700,8 @@
       <div class="p-5 space-y-5">
         <div>
           <label class="block text-xs font-medium text-slate-700 mb-1.5">API Base URL</label>
-          <input id="setting-base-url" type="url" placeholder="http://api.titania.eve" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm font-mono" />
-          <p class="text-[11px] text-slate-500 mt-1.5">Default: <code class="font-mono">http://api.titania.eve</code> (tanpa trailing slash).</p>
+          <input id="setting-base-url" type="url" placeholder="https://api.titania.web.id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm font-mono" />
+          <p class="text-[11px] text-slate-500 mt-1.5">Default: <code class="font-mono">https://api.titania.web.id</code> (tanpa trailing slash).</p>
         </div>
 
         <div class="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
@@ -531,20 +740,37 @@
 
     let state = {
       baseUrl: localStorage.getItem(STORAGE_URL) || DEFAULT_API_URL,
-      mockMode: localStorage.getItem(STORAGE_MOCK) === 'true', // default: LIVE API
+      mockMode: localStorage.getItem(STORAGE_MOCK) === 'true',
       currentView: 'dashboard',
       modalType: 'Expense',
       modalRating: null,
-      totalBalance: 0,
-      wallets: [],       // [{ id, name, balance }]
-      categories: [],    // [{ id, name }]
-      transactions: []   // [{ id, wallet_id, category_id, type, amount, name, notes, rating, created_at }]
+      allocDir: 'deposit',
+      aiMode: 'daily',
+      apiVersion: '0.2.0',
+      balance: {
+        total: 0,
+        wallet_total: 0,
+        saving_total: 0,
+        locked_total: 0,
+        free_to_spend: 0
+      },
+      wallets: [],
+      savings: [],
+      categories: [],
+      transactions: [],
+      summary: null,
+      aiLogs: []
     };
 
     const MOCK_SEED = {
       wallets: [
         { id: 1, name: 'Cash', balance: '850000.00' },
         { id: 2, name: 'GoPay', balance: '1650000.00' }
+      ],
+      savings: [
+        { id: 1, name: 'Kost', balance: '1500000.00', target: '1500000.00', is_locked: true, notes: 'Jatuh tempo tgl 5', created_at: '2026-12-01T08:00:00Z' },
+        { id: 2, name: 'Skincare', balance: '350000.00', target: '500000.00', is_locked: true, notes: 'Restock bulanan', created_at: '2026-12-02T08:00:00Z' },
+        { id: 3, name: 'Uang Jajan', balance: '400000.00', target: '600000.00', is_locked: false, notes: 'Boleh dipakai bebas', created_at: '2026-12-02T09:00:00Z' }
       ],
       categories: [
         { id: 1, name: 'Makan' },
@@ -558,6 +784,9 @@
         { id: 102, wallet_id: 1, category_id: 2, type: 'Expense', amount: '1500000.00', name: 'Bayar Kost', notes: 'Kamar 2B', rating: 4, created_at: '2026-12-03T10:15:00Z' },
         { id: 103, wallet_id: 2, category_id: 1, type: 'Expense', amount: '42000.00', name: 'Makan Siang', notes: 'Ayam bakar', rating: 4, created_at: '2026-12-20T12:30:00Z' },
         { id: 104, wallet_id: 2, category_id: 1, type: 'Refund', amount: '42000.00', name: 'Refund Pesanan Batal', notes: 'Driver cancel', rating: 4, created_at: '2026-12-22T13:05:00Z' }
+      ],
+      aiLogs: [
+        { id: 1, mode: 'daily', model_used: 'gemini-3.5-flash-lite', prompt: 'Ringkasan harian', response: 'Arus kas 7 hari terakhir terpantau aman. Uang bebas pakai masih mencukupi karena pos Kost dan Skincare sudah terpisah dan terkunci.', created_at: '2026-12-27T20:00:00Z' }
       ]
     };
 
@@ -568,6 +797,9 @@
     // Helpers
     // =========================================================================
     function num(v) { return Number(v) || 0; }
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
     function formatIDR(val) {
       return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(num(val));
     }
@@ -581,6 +813,12 @@
       const d = new Date(iso);
       if (isNaN(d)) return iso;
       return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    function formatDateTime(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (isNaN(d)) return iso;
+      return d.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     }
     function walletName(id) {
       const w = state.wallets.find(x => x.id === Number(id));
@@ -598,10 +836,10 @@
       if (isGoPay(name)) {
         return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#e6f7fb] text-[#0089a8] border border-[#00AED6]/30">
           <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="6" fill="#00AED6"/><path d="M6.5 8.5C6.5 7.67 7.17 7 8 7H16C16.83 7 17.5 7.67 17.5 8.5V9.8H14C12.62 9.8 11.5 10.92 11.5 12.3C11.5 13.68 12.62 14.8 14 14.8H17.5V16C17.5 16.83 16.83 17.5 16 17.5H8C7.17 17.5 6.5 16.83 6.5 16V8.5Z" fill="white"/><circle cx="14.2" cy="12.3" r="1.1" fill="#00AED6"/></svg>
-          ${name}
+          ${esc(name)}
         </span>`;
       }
-      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-100">${name}</span>`;
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-100">${esc(name)}</span>`;
     }
 
     function typeBadgeHTML(type) {
@@ -642,7 +880,21 @@
         } catch {}
         throw new Error(detail);
       }
+      if (res.status === 204) return null;
       return res.json();
+    }
+
+    function recomputeMockBalance() {
+      const wt = state.wallets.reduce((s, w) => s + num(w.balance), 0);
+      const st = state.savings.reduce((s, x) => s + num(x.balance), 0);
+      const lt = state.savings.filter(x => x.is_locked).reduce((s, x) => s + num(x.balance), 0);
+      state.balance = {
+        wallet_total: wt,
+        saving_total: st,
+        locked_total: lt,
+        total: wt + st,
+        free_to_spend: wt + (st - lt)
+      };
     }
 
     // =========================================================================
@@ -650,20 +902,22 @@
     // =========================================================================
     function navigate(view) {
       state.currentView = view;
-      ['dashboard', 'transactions', 'transfer', 'categories'].forEach(v => {
+      ['dashboard', 'savings', 'transactions', 'transfer', 'categories', 'ai'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
       });
       document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('nav-active', btn.dataset.nav === view));
       document.querySelectorAll('.bnav-item').forEach(btn => btn.classList.toggle('bottom-nav-active', btn.dataset.bnav === view));
       if (view === 'dashboard') renderDashboard();
+      if (view === 'savings') renderSavings();
       if (view === 'transactions') renderTransactionsTable();
       if (view === 'transfer') updateTransferPreview();
       if (view === 'categories') renderCategories();
+      if (view === 'ai') fetchAiLogs();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // =========================================================================
-    // Sync Data from Production API (or Mock)
+    // Sync Data
     // =========================================================================
     async function checkApiHealth() {
       const dot = document.getElementById('status-dot');
@@ -679,11 +933,15 @@
         return true;
       }
       try {
-        await apiFetch('/');
+        const res = await apiFetch('/');
+        if (res?.version) {
+          state.apiVersion = res.version;
+          document.getElementById('header-version').textContent = `v${res.version}`;
+        }
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
         txt.textContent = 'Online';
         btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border bg-emerald-50 border-emerald-200 text-emerald-700';
-        sidebarMode.textContent = 'API Terhubung';
+        sidebarMode.textContent = `API v${state.apiVersion} · Online`;
         return true;
       } catch (err) {
         dot.className = 'w-2 h-2 rounded-full bg-rose-500';
@@ -694,29 +952,77 @@
       }
     }
 
+    function computeLocalSummary(days) {
+      const cutoff = Date.now() - days * 86400000;
+      const txs = state.transactions.filter(t => new Date(t.created_at).getTime() >= cutoff);
+      const inc = txs.filter(t => t.type === 'Income').map(t => num(t.amount));
+      const exp = txs.filter(t => t.type === 'Expense').map(t => num(t.amount));
+      const ref = txs.filter(t => t.type === 'Refund').map(t => num(t.amount));
+      const sum = arr => arr.reduce((a, b) => a + b, 0);
+      const med = arr => {
+        if (!arr.length) return 0;
+        const s = [...arr].sort((a, b) => a - b);
+        const m = Math.floor(s.length / 2);
+        return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+      };
+      const total_income = sum(inc), total_expense = sum(exp), total_refund = sum(ref);
+      const catMap = {};
+      txs.filter(t => t.type === 'Expense').forEach(t => {
+        const name = t.category_id ? categoryName(t.category_id) : 'Tanpa Kategori';
+        if (!catMap[name]) catMap[name] = { category_id: t.category_id, category_name: name, total: 0, count: 0 };
+        catMap[name].total += num(t.amount);
+        catMap[name].count += 1;
+      });
+      return {
+        days,
+        total_income,
+        total_expense,
+        total_refund,
+        net_cashflow: (total_income + total_refund) - total_expense,
+        daily_avg_expense: days ? total_expense / days : 0,
+        median_expense: med(exp),
+        max_expense: exp.length ? Math.max(...exp) : 0,
+        by_category: Object.values(catMap).sort((a, b) => b.total - a.total)
+      };
+    }
+
     async function syncAllData() {
+      const days = Number(document.getElementById('summary-days').value) || 30;
       if (state.mockMode) {
-        if (!state.wallets.length) {
+        if (!state.wallets.length && !state.categories.length) {
           state.wallets = structuredClone(MOCK_SEED.wallets);
+          state.savings = structuredClone(MOCK_SEED.savings);
           state.categories = structuredClone(MOCK_SEED.categories);
           state.transactions = structuredClone(MOCK_SEED.transactions);
+          state.aiLogs = structuredClone(MOCK_SEED.aiLogs);
         }
-        state.totalBalance = state.wallets.reduce((s, w) => s + num(w.balance), 0);
+        recomputeMockBalance();
+        state.summary = computeLocalSummary(days);
         populateDropdowns();
         renderAll();
+        checkApiHealth();
         return;
       }
 
       try {
-        const [balRes, catsRes, histRes] = await Promise.all([
+        const [balRes, catsRes, histRes, sumRes] = await Promise.all([
           apiFetch('/balance'),
           apiFetch('/categories'),
-          apiFetch('/history?limit=100&offset=0')
+          apiFetch('/history?limit=100&offset=0'),
+          apiFetch(`/summary?days=${days}`)
         ]);
-        state.totalBalance = num(balRes.total);
+        state.balance = {
+          total: num(balRes.total),
+          wallet_total: num(balRes.wallet_total),
+          saving_total: num(balRes.saving_total),
+          locked_total: num(balRes.locked_total),
+          free_to_spend: num(balRes.free_to_spend)
+        };
         state.wallets = balRes.wallets || [];
+        state.savings = balRes.savings || [];
         state.categories = catsRes || [];
         state.transactions = histRes || [];
+        state.summary = sumRes;
         populateDropdowns();
         renderAll();
         checkApiHealth();
@@ -727,13 +1033,29 @@
       }
     }
 
+    async function fetchSummaryAndRender() {
+      const days = Number(document.getElementById('summary-days').value) || 30;
+      if (state.mockMode) {
+        state.summary = computeLocalSummary(days);
+        return renderDashboard();
+      }
+      try {
+        state.summary = await apiFetch(`/summary?days=${days}`);
+        renderDashboard();
+      } catch (err) {
+        showToast(`Gagal memuat ringkasan: ${err.message}`, 'error');
+      }
+    }
+
     async function fetchHistoryFromApi() {
       if (state.mockMode) return renderTransactionsTable();
       const type = document.getElementById('filter-type').value;
       const walletId = document.getElementById('filter-wallet').value;
+      const catId = document.getElementById('filter-category').value;
       const params = new URLSearchParams({ limit: '100', offset: '0' });
       if (type) params.set('type', type);
       if (walletId) params.set('wallet_id', walletId);
+      if (catId) params.set('category_id', catId);
 
       try {
         state.transactions = await apiFetch(`/history?${params.toString()}`);
@@ -744,11 +1066,14 @@
     }
 
     function populateDropdowns() {
-      const wOpts = state.wallets.map(w => `<option value="${w.id}">${w.name} (${formatIDR(w.balance)})</option>`).join('');
-      const wFilter = `<option value="">Semua Wallet</option>` + state.wallets.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+      const wOpts = state.wallets.map(w => `<option value="${w.id}">${esc(w.name)} (${formatIDR(w.balance)})</option>`).join('');
+      const wFilter = `<option value="">Semua Wallet</option>` + state.wallets.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('');
+      const cFilter = `<option value="">Semua Kategori</option>` + state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
 
       document.getElementById('filter-wallet').innerHTML = wFilter;
+      document.getElementById('filter-category').innerHTML = cFilter;
       document.getElementById('tx-wallet').innerHTML = wOpts || `<option value="">Belum ada wallet</option>`;
+      document.getElementById('alloc-wallet').innerHTML = wOpts || `<option value="">Belum ada wallet</option>`;
 
       const tfFrom = document.getElementById('tf-from');
       const tfTo = document.getElementById('tf-to');
@@ -760,11 +1085,12 @@
       }
 
       document.getElementById('tx-category').innerHTML = `<option value="">Tanpa Kategori</option>` +
-        state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
     }
 
     function renderAll() {
       renderDashboard();
+      renderSavings();
       renderTransactionsTable();
       renderCategories();
       updateTransferPreview();
@@ -776,24 +1102,30 @@
     // Render: Dashboard
     // =========================================================================
     function renderDashboard() {
-      const total = num(state.totalBalance);
-      const txs = state.transactions;
+      const b = state.balance;
+      const sum = state.summary || computeLocalSummary(Number(document.getElementById('summary-days').value) || 30);
 
-      const income = txs.filter(t => t.type === 'Income').reduce((s, t) => s + num(t.amount), 0);
-      const refund = txs.filter(t => t.type === 'Refund').reduce((s, t) => s + num(t.amount), 0);
-      const expense = txs.filter(t => t.type === 'Expense').reduce((s, t) => s + num(t.amount), 0);
-      const net = (income + refund) - expense;
+      document.getElementById('kpi-free').textContent = formatIDR(b.free_to_spend);
+      document.getElementById('kpi-total-balance').textContent = formatIDR(b.total);
+      document.getElementById('kpi-wallet-saving-meta').textContent = `Wallet ${formatIDR(b.wallet_total)} · Tab. ${formatIDR(b.saving_total)}`;
+      document.getElementById('kpi-locked').textContent = formatIDR(b.locked_total);
+      document.getElementById('kpi-saving-count').textContent = `${state.savings.length} pos tabungan`;
 
-      document.getElementById('kpi-total-balance').textContent = formatIDR(total);
-      document.getElementById('kpi-wallet-count').textContent = `${state.wallets.length} wallet aktif`;
-      document.getElementById('kpi-income').textContent = formatIDR(income);
-      document.getElementById('kpi-expense').textContent = formatIDR(expense);
+      document.getElementById('kpi-days-label').textContent = sum.days;
+      document.getElementById('stat-days-label').textContent = sum.days;
 
+      const net = num(sum.net_cashflow);
       const netEl = document.getElementById('kpi-net');
       netEl.textContent = formatIDR(net);
       netEl.className = `text-2xl font-bold mt-2 tabular-nums ${net >= 0 ? 'text-zinc-900' : 'text-rose-600'}`;
+      document.getElementById('kpi-inc-exp-meta').textContent = `In ${formatIDR(sum.total_income)} · Out ${formatIDR(sum.total_expense)}`;
 
-      // Dynamic Wallet Cards
+      document.getElementById('stat-daily-avg').textContent = formatIDR(sum.daily_avg_expense);
+      document.getElementById('stat-median').textContent = formatIDR(sum.median_expense);
+      document.getElementById('stat-max').textContent = formatIDR(sum.max_expense);
+      document.getElementById('stat-refund').textContent = formatIDR(sum.total_refund);
+
+      // Wallet cards with Edit/Delete
       const grid = document.getElementById('wallets-grid');
       if (!state.wallets.length) {
         grid.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
@@ -801,15 +1133,15 @@
           <p class="text-xs text-slate-500 mt-1">Klik tombol "+ Wallet" untuk menambahkan Cash atau GoPay.</p>
         </div>`;
       } else {
-        const denom = total > 0 ? total : 1;
+        const denom = b.wallet_total > 0 ? b.wallet_total : 1;
         grid.innerHTML = state.wallets.map(w => {
           const bal = num(w.balance);
-          const pct = total > 0 ? Math.round((bal / denom) * 100) : 0;
+          const pct = b.wallet_total > 0 ? Math.round((bal / denom) * 100) : 0;
           const gp = isGoPay(w.name);
           return `
             <div class="bg-white rounded-2xl border ${gp ? 'border-sky-200/80' : 'border-slate-200/80'} p-5 shadow-sm">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
                   ${gp
                     ? `<div class="w-10 h-10 rounded-xl bg-[#00AED6] flex items-center justify-center shrink-0">
                         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none"><path d="M5.5 7.5C5.5 6.395 6.395 5.5 7.5 5.5H16.5C17.605 5.5 18.5 6.395 18.5 7.5V9H14.2C12.543 9 11.2 10.343 11.2 12C11.2 13.657 12.543 15 14.2 15H18.5V16.5C18.5 17.605 17.605 18.5 16.5 18.5H7.5C6.395 18.5 5.5 17.605 5.5 16.5V7.5Z" fill="white"/><circle cx="14.3" cy="12" r="1.05" fill="#00AED6"/></svg>
@@ -818,12 +1150,19 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" /></svg>
                       </div>`
                   }
-                  <div>
-                    <p class="text-sm font-bold text-zinc-900">${w.name}</p>
-                    <p class="text-[11px] text-slate-400">ID #${w.id}</p>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-zinc-900 truncate">${esc(w.name)}</p>
+                    <p class="text-[11px] text-slate-400">ID #${w.id} · ${pct}%</p>
                   </div>
                 </div>
-                <span class="text-xs font-semibold ${gp ? 'text-[#0089a8] bg-[#e6f7fb]' : 'text-amber-700 bg-amber-50'} px-2.5 py-0.5 rounded-full tabular-nums">${pct}%</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="openWalletModal(${w.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-zinc-900 hover:bg-slate-100" title="Edit Wallet">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
+                  </button>
+                  <button onclick="deleteWallet(${w.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Hapus Wallet">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
+                  </button>
+                </div>
               </div>
               <p class="text-2xl font-bold text-zinc-900 mt-4 tabular-nums">${formatIDR(bal)}</p>
               <div class="w-full h-1.5 bg-slate-100 rounded-full mt-3 overflow-hidden">
@@ -835,17 +1174,17 @@
       }
 
       // Recent list
-      const recent = txs.slice(0, 5);
+      const recent = state.transactions.slice(0, 5);
       document.getElementById('dash-recent-list').innerHTML = recent.map(t => {
         const adding = isPositiveType(t.type);
         const amtColor = t.type === 'Income' ? 'text-emerald-600' : t.type === 'Refund' ? 'text-sky-600' : t.type === 'Transfer In' ? 'text-teal-600' : 'text-rose-600';
         return `
           <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition">
             <div class="min-w-0">
-              <p class="text-sm font-semibold text-zinc-900 truncate">${t.name}</p>
+              <p class="text-sm font-semibold text-zinc-900 truncate">${esc(t.name)}</p>
               <div class="flex flex-wrap items-center gap-2 mt-0.5 text-[11px] text-slate-500">
                 ${typeBadgeHTML(t.type)}
-                <span>${categoryName(t.category_id)}</span>
+                <span>${esc(categoryName(t.category_id))}</span>
                 <span>&middot;</span>
                 <span>${formatDate(t.created_at)}</span>
                 ${walletBadgeHTML(walletName(t.wallet_id))}
@@ -856,10 +1195,10 @@
         `;
       }).join('') || `<div class="p-8 text-center text-sm text-slate-400">Belum ada transaksi.</div>`;
 
-      renderCharts(income, expense, refund, txs);
+      renderCharts(sum);
     }
 
-    function renderCharts(income, expense, refund, txs) {
+    function renderCharts(sum) {
       const ctxSum = document.getElementById('chart-summary');
       if (summaryChart) summaryChart.destroy();
       summaryChart = new Chart(ctxSum, {
@@ -868,7 +1207,7 @@
           labels: ['Income', 'Expense', 'Refund'],
           datasets: [{
             label: 'Total (IDR)',
-            data: [income, expense, refund],
+            data: [num(sum.total_income), num(sum.total_expense), num(sum.total_refund)],
             backgroundColor: ['#10b981', '#f43f5e', '#0ea5e9'],
             borderRadius: 8
           }]
@@ -886,19 +1225,13 @@
 
       const ctxCat = document.getElementById('chart-category');
       if (categoryChart) categoryChart.destroy();
-      const map = {};
-      txs.filter(t => t.type === 'Expense').forEach(t => {
-        const key = categoryName(t.category_id);
-        map[key] = (map[key] || 0) + num(t.amount);
-      });
-      const labels = Object.keys(map);
-      const data = Object.values(map);
+      const cats = sum.by_category || [];
       categoryChart = new Chart(ctxCat, {
         type: 'doughnut',
         data: {
-          labels: labels.length ? labels : ['Belum ada'],
+          labels: cats.length ? cats.map(c => c.category_name) : ['Belum ada'],
           datasets: [{
-            data: data.length ? data : [1],
+            data: cats.length ? cats.map(c => num(c.total)) : [1],
             backgroundColor: ['#18181b', '#00AED6', '#10b981', '#f59e0b', '#f43f5e', '#64748b'],
             borderWidth: 0
           }]
@@ -913,16 +1246,84 @@
     }
 
     // =========================================================================
+    // Render: Savings (Multi-Tabungan)
+    // =========================================================================
+    function renderSavings() {
+      document.getElementById('sav-kpi-total').textContent = formatIDR(state.balance.saving_total);
+      document.getElementById('sav-kpi-locked').textContent = formatIDR(state.balance.locked_total);
+      document.getElementById('sav-kpi-free').textContent = formatIDR(state.balance.free_to_spend);
+
+      const grid = document.getElementById('savings-grid');
+      if (!state.savings.length) {
+        grid.innerHTML = `<div class="md:col-span-2 lg:col-span-3 bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+          <p class="text-sm font-semibold text-zinc-700">Belum ada pos tabungan</p>
+          <p class="text-xs text-slate-500 mt-1">Klik "+ Pos Tabungan" untuk memisahkan Kost, Skincare, atau Uang Jajan.</p>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = state.savings.map(s => {
+        const bal = num(s.balance);
+        const target = s.target ? num(s.target) : 0;
+        const pct = target > 0 ? Math.min(100, Math.round((bal / target) * 100)) : 0;
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <p class="text-sm font-bold text-zinc-900 truncate">${esc(s.name)}</p>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${s.is_locked ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+                      ${s.is_locked ? 'Terkunci' : 'Bebas'}
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-0.5 truncate">${esc(s.notes || `ID #${s.id}`)}</p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="openSavingModal(${s.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-zinc-900 hover:bg-slate-100" title="Edit">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
+                  </button>
+                  <button onclick="deleteSaving(${s.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Hapus">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
+                  </button>
+                </div>
+              </div>
+
+              <p class="text-2xl font-bold text-zinc-900 mt-4 tabular-nums">${formatIDR(bal)}</p>
+              ${target > 0 ? `
+                <div class="mt-3">
+                  <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                    <span>Target: ${formatIDR(target)}</span>
+                    <span class="font-semibold tabular-nums">${pct}%</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full ${s.is_locked ? 'bg-amber-500' : 'bg-emerald-500'} rounded-full" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <button onclick="openAllocateModal(${s.id})" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-zinc-900 hover:text-white text-xs font-semibold text-zinc-800 transition">
+              Setor / Tarik Saldo
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
     // Render: Transactions Table
     // =========================================================================
     function renderTransactionsTable() {
       const search = document.getElementById('filter-search').value.toLowerCase();
       const typeF = document.getElementById('filter-type').value;
       const walletF = document.getElementById('filter-wallet').value;
+      const catF = document.getElementById('filter-category').value;
 
       const filtered = state.transactions.filter(t => {
         if (state.mockMode && typeF && t.type !== typeF) return false;
         if (state.mockMode && walletF && String(t.wallet_id) !== walletF) return false;
+        if (state.mockMode && catF && String(t.category_id) !== catF) return false;
         if (search) {
           const hay = `${t.name} ${t.notes || ''}`.toLowerCase();
           if (!hay.includes(search)) return false;
@@ -943,25 +1344,30 @@
         const adding = isPositiveType(t.type);
         const amtColor = t.type === 'Income' ? 'text-emerald-600' : t.type === 'Refund' ? 'text-sky-600' : t.type === 'Transfer In' ? 'text-teal-600' : 'text-rose-600';
         const r = t.rating ? `${'★'.repeat(t.rating)}${'☆'.repeat(5 - t.rating)}` : '—';
+        const isTransfer = t.type === 'Transfer In' || t.type === 'Transfer Out';
         return `
           <tr class="hover:bg-slate-50/70 transition">
             <td class="py-3 px-4">
-              <p class="font-semibold text-zinc-900">${t.name}</p>
-              <p class="text-[11px] text-slate-500 truncate max-w-[200px]">${t.notes || '—'}</p>
+              <p class="font-semibold text-zinc-900">${esc(t.name)}</p>
+              <p class="text-[11px] text-slate-500 truncate max-w-[200px]">${esc(t.notes || '—')}</p>
             </td>
             <td class="py-3 px-4">${typeBadgeHTML(t.type)}</td>
-            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${categoryName(t.category_id)}</span></td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${esc(categoryName(t.category_id))}</span></td>
             <td class="py-3 px-4">${walletBadgeHTML(walletName(t.wallet_id))}</td>
             <td class="py-3 px-4 text-xs text-slate-600 tabular-nums">${formatDate(t.created_at)}</td>
             <td class="py-3 px-4 hidden md:table-cell text-amber-400 text-xs tracking-tighter">${r}</td>
             <td class="py-3 px-4 text-right font-bold tabular-nums ${amtColor}">${adding ? '+' : '-'}${formatIDR(t.amount)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              ${!isTransfer ? `<button onclick="openTxModal(${t.id})" class="px-2 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-100">Edit</button>` : ''}
+              <button onclick="deleteTx(${t.id})" class="px-2 py-1 rounded-lg text-[11px] font-medium text-rose-600 hover:bg-rose-50">Hapus</button>
+            </td>
           </tr>
         `;
       }).join('');
     }
 
     // =========================================================================
-    // Categories
+    // Categories CRUD
     // =========================================================================
     function renderCategories() {
       const list = document.getElementById('categories-list');
@@ -970,9 +1376,15 @@
         return;
       }
       list.innerHTML = state.categories.map(c => `
-        <div class="px-5 py-3.5 flex items-center justify-between">
-          <span class="text-sm font-medium text-zinc-900">${c.name}</span>
-          <span class="text-[11px] font-mono text-slate-400">ID #${c.id}</span>
+        <div class="px-5 py-3.5 flex items-center justify-between gap-2">
+          <div>
+            <span class="text-sm font-medium text-zinc-900">${esc(c.name)}</span>
+            <span class="ml-2 text-[11px] font-mono text-slate-400">#${c.id}</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="openCategoryModal(${c.id})" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100">Edit</button>
+            <button onclick="deleteCategory(${c.id})" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50">Hapus</button>
+          </div>
         </div>
       `).join('');
     }
@@ -1001,15 +1413,66 @@
       }
     }
 
+    function openCategoryModal(id) {
+      const c = state.categories.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('cat-edit-id').value = c.id;
+      document.getElementById('cat-edit-name').value = c.name;
+      const m = document.getElementById('category-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeCategoryModal() {
+      const m = document.getElementById('category-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    async function handleCategoryUpdateSubmit(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('cat-edit-id').value);
+      const name = document.getElementById('cat-edit-name').value.trim();
+      if (!name) return;
+
+      if (state.mockMode) {
+        const c = state.categories.find(x => x.id === id);
+        if (c) c.name = name;
+        closeCategoryModal();
+        populateDropdowns();
+        renderAll();
+        return showToast('Kategori diperbarui (Demo)');
+      }
+      try {
+        await apiFetch(`/categories/${id}`, { method: 'PATCH', body: JSON.stringify({ name }) });
+        closeCategoryModal();
+        showToast('Kategori diperbarui');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Gagal ubah kategori: ${err.message}`, 'error');
+      }
+    }
+    async function deleteCategory(id) {
+      if (!confirm('Hapus kategori ini?')) return;
+      if (state.mockMode) {
+        state.categories = state.categories.filter(x => x.id !== id);
+        populateDropdowns();
+        renderAll();
+        return showToast('Kategori dihapus (Demo)');
+      }
+      try {
+        await apiFetch(`/categories/${id}`, { method: 'DELETE' });
+        showToast('Kategori dihapus');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Gagal hapus kategori: ${err.message}`, 'error');
+      }
+    }
+
     // =========================================================================
-    // Modals & Forms (POST /add, POST /wallets, POST /transfer)
+    // Transactions CRUD
     // =========================================================================
     function renderStars() {
       document.getElementById('rating-stars').innerHTML = [1, 2, 3, 4, 5].map(n => `
         <button type="button" onclick="state.modalRating=(state.modalRating===${n}?null:${n}); renderStars();" class="text-xl transition ${state.modalRating && n <= state.modalRating ? 'text-amber-400' : 'text-slate-300'}">★</button>
       `).join('');
     }
-
     function setModalType(type) {
       state.modalType = type;
       const base = 'py-2.5 rounded-xl text-xs font-semibold border transition bg-white border-slate-200 text-slate-600 hover:bg-slate-50';
@@ -1017,13 +1480,28 @@
       document.getElementById('m-type-expense').className = type === 'Expense' ? 'py-2.5 rounded-xl text-xs font-semibold border transition bg-rose-50 border-rose-200 text-rose-700' : base;
       document.getElementById('m-type-refund').className = type === 'Refund' ? 'py-2.5 rounded-xl text-xs font-semibold border transition bg-sky-50 border-sky-200 text-sky-700' : base;
     }
-
-    function openTxModal() {
+    function openTxModal(editId = null) {
       document.getElementById('tx-form').reset();
-      setModalType('Expense');
-      state.modalRating = null;
-      renderStars();
       populateDropdowns();
+      if (editId) {
+        const tx = state.transactions.find(x => x.id === editId);
+        if (!tx) return;
+        document.getElementById('tx-modal-title').textContent = 'Edit Transaksi';
+        document.getElementById('tx-edit-id').value = tx.id;
+        setModalType(tx.type);
+        document.getElementById('tx-name').value = tx.name;
+        document.getElementById('tx-amount').value = new Intl.NumberFormat('id-ID').format(Math.round(num(tx.amount)));
+        document.getElementById('tx-wallet').value = tx.wallet_id;
+        document.getElementById('tx-category').value = tx.category_id ?? '';
+        document.getElementById('tx-notes').value = tx.notes || '';
+        state.modalRating = tx.rating || null;
+      } else {
+        document.getElementById('tx-modal-title').textContent = 'Tambah Transaksi';
+        document.getElementById('tx-edit-id').value = '';
+        setModalType('Expense');
+        state.modalRating = null;
+      }
+      renderStars();
       const m = document.getElementById('tx-modal');
       m.classList.remove('hidden'); m.classList.add('flex');
     }
@@ -1034,6 +1512,7 @@
 
     async function handleTxSubmit(e) {
       e.preventDefault();
+      const editId = document.getElementById('tx-edit-id').value;
       const wallet_id = Number(document.getElementById('tx-wallet').value);
       const catVal = document.getElementById('tx-category').value;
       const amount = parseCurrency(document.getElementById('tx-amount').value);
@@ -1044,7 +1523,7 @@
         wallet_id,
         category_id: catVal ? Number(catVal) : null,
         type: state.modalType,
-        amount: amount,
+        amount,
         name: document.getElementById('tx-name').value.trim(),
         notes: document.getElementById('tx-notes').value.trim() || null,
         rating: state.modalRating
@@ -1054,23 +1533,38 @@
       btn.disabled = true;
 
       if (state.mockMode) {
-        const w = state.wallets.find(x => x.id === wallet_id);
-        if (w) {
-          const cur = num(w.balance);
-          w.balance = String(isPositiveType(payload.type) ? cur + amount : cur - amount);
+        if (editId) {
+          const idx = state.transactions.findIndex(x => x.id === Number(editId));
+          if (idx > -1) {
+            const old = state.transactions[idx];
+            const ow = state.wallets.find(x => x.id === old.wallet_id);
+            if (ow) ow.balance = String(num(ow.balance) + (old.type === 'Expense' ? num(old.amount) : -num(old.amount)));
+            const nw = state.wallets.find(x => x.id === wallet_id);
+            if (nw) nw.balance = String(num(nw.balance) + (payload.type === 'Expense' ? -amount : amount));
+            state.transactions[idx] = { ...old, ...payload, amount: String(amount) };
+          }
+        } else {
+          const w = state.wallets.find(x => x.id === wallet_id);
+          if (w) w.balance = String(num(w.balance) + (isPositiveType(payload.type) ? amount : -amount));
+          state.transactions.unshift({ id: Date.now(), ...payload, amount: String(amount), created_at: new Date().toISOString() });
         }
-        state.transactions.unshift({ id: Date.now(), ...payload, amount: String(amount), created_at: new Date().toISOString() });
-        state.totalBalance = state.wallets.reduce((s, x) => s + num(x.balance), 0);
+        recomputeMockBalance();
+        state.summary = computeLocalSummary(Number(document.getElementById('summary-days').value) || 30);
         btn.disabled = false;
         closeTxModal();
         renderAll();
-        return showToast('Transaksi disimpan (Demo)');
+        return showToast(editId ? 'Transaksi diperbarui (Demo)' : 'Transaksi disimpan (Demo)');
       }
 
       try {
-        await apiFetch('/add', { method: 'POST', body: JSON.stringify(payload) });
+        if (editId) {
+          await apiFetch(`/transactions/${editId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+          showToast('Transaksi diperbarui');
+        } else {
+          await apiFetch('/add', { method: 'POST', body: JSON.stringify(payload) });
+          showToast('Transaksi berhasil disimpan');
+        }
         closeTxModal();
-        showToast('Transaksi berhasil disimpan');
         await syncAllData();
       } catch (err) {
         showToast(`Gagal simpan transaksi: ${err.message}`, 'error');
@@ -1079,9 +1573,46 @@
       }
     }
 
-    function openWalletModal() {
-      document.getElementById('new-wallet-name').value = '';
-      document.getElementById('new-wallet-balance').value = '';
+    async function deleteTx(id) {
+      if (!confirm('Hapus transaksi ini? Saldo wallet akan disesuaikan otomatis oleh backend.')) return;
+      if (state.mockMode) {
+        const tx = state.transactions.find(x => x.id === id);
+        if (tx) {
+          const w = state.wallets.find(x => x.id === tx.wallet_id);
+          if (w) w.balance = String(num(w.balance) + (tx.type === 'Expense' || tx.type === 'Transfer Out' ? num(tx.amount) : -num(tx.amount)));
+        }
+        state.transactions = state.transactions.filter(x => x.id !== id);
+        recomputeMockBalance();
+        state.summary = computeLocalSummary(Number(document.getElementById('summary-days').value) || 30);
+        renderAll();
+        return showToast('Transaksi dihapus (Demo)');
+      }
+      try {
+        await apiFetch(`/transactions/${id}`, { method: 'DELETE' });
+        showToast('Transaksi dihapus');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Gagal hapus transaksi: ${err.message}`, 'error');
+      }
+    }
+
+    // =========================================================================
+    // Wallets CRUD
+    // =========================================================================
+    function openWalletModal(editId = null) {
+      if (editId) {
+        const w = state.wallets.find(x => x.id === editId);
+        if (!w) return;
+        document.getElementById('wallet-modal-title').textContent = 'Edit Wallet';
+        document.getElementById('wallet-edit-id').value = w.id;
+        document.getElementById('wallet-name-input').value = w.name;
+        document.getElementById('wallet-balance-input').value = new Intl.NumberFormat('id-ID').format(Math.round(num(w.balance)));
+      } else {
+        document.getElementById('wallet-modal-title').textContent = 'Tambah Wallet';
+        document.getElementById('wallet-edit-id').value = '';
+        document.getElementById('wallet-name-input').value = '';
+        document.getElementById('wallet-balance-input').value = '';
+      }
       const m = document.getElementById('wallet-modal');
       m.classList.remove('hidden'); m.classList.add('flex');
     }
@@ -1089,32 +1620,211 @@
       const m = document.getElementById('wallet-modal');
       m.classList.add('hidden'); m.classList.remove('flex');
     }
-
-    async function handleCreateWallet(e) {
+    async function handleWalletSubmit(e) {
       e.preventDefault();
-      const name = document.getElementById('new-wallet-name').value.trim();
-      const balance = parseCurrency(document.getElementById('new-wallet-balance').value);
+      const editId = document.getElementById('wallet-edit-id').value;
+      const name = document.getElementById('wallet-name-input').value.trim();
+      const balance = parseCurrency(document.getElementById('wallet-balance-input').value);
       if (!name) return;
 
       if (state.mockMode) {
-        state.wallets.push({ id: Date.now(), name, balance: String(balance) });
-        state.totalBalance = state.wallets.reduce((s, x) => s + num(x.balance), 0);
+        if (editId) {
+          const w = state.wallets.find(x => x.id === Number(editId));
+          if (w) { w.name = name; w.balance = String(balance); }
+        } else {
+          state.wallets.push({ id: Date.now(), name, balance: String(balance) });
+        }
+        recomputeMockBalance();
         closeWalletModal();
         populateDropdowns();
         renderAll();
-        return showToast(`Wallet "${name}" dibuat (Demo)`);
+        return showToast(editId ? 'Wallet diperbarui (Demo)' : `Wallet "${name}" dibuat (Demo)`);
       }
 
       try {
-        await apiFetch('/wallets', { method: 'POST', body: JSON.stringify({ name, balance }) });
+        if (editId) {
+          await apiFetch(`/wallets/${editId}`, { method: 'PATCH', body: JSON.stringify({ name, balance }) });
+          showToast('Wallet diperbarui');
+        } else {
+          await apiFetch('/wallets', { method: 'POST', body: JSON.stringify({ name, balance }) });
+          showToast(`Wallet "${name}" berhasil dibuat`);
+        }
         closeWalletModal();
-        showToast(`Wallet "${name}" berhasil dibuat`);
         await syncAllData();
       } catch (err) {
-        showToast(`Gagal membuat wallet: ${err.message}`, 'error');
+        showToast(`Gagal simpan wallet: ${err.message}`, 'error');
+      }
+    }
+    async function deleteWallet(id) {
+      if (!confirm('Hapus wallet ini? Wallet dengan riwayat transaksi tidak bisa dihapus.')) return;
+      if (state.mockMode) {
+        state.wallets = state.wallets.filter(x => x.id !== id);
+        recomputeMockBalance();
+        populateDropdowns();
+        renderAll();
+        return showToast('Wallet dihapus (Demo)');
+      }
+      try {
+        await apiFetch(`/wallets/${id}`, { method: 'DELETE' });
+        showToast('Wallet dihapus');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Gagal hapus wallet: ${err.message}`, 'error');
       }
     }
 
+    // =========================================================================
+    // Savings CRUD & Allocate
+    // =========================================================================
+    function openSavingModal(editId = null) {
+      if (editId) {
+        const s = state.savings.find(x => x.id === editId);
+        if (!s) return;
+        document.getElementById('saving-modal-title').textContent = 'Edit Tabungan';
+        document.getElementById('saving-edit-id').value = s.id;
+        document.getElementById('saving-name-input').value = s.name;
+        document.getElementById('saving-balance-input').value = new Intl.NumberFormat('id-ID').format(Math.round(num(s.balance)));
+        document.getElementById('saving-target-input').value = s.target ? new Intl.NumberFormat('id-ID').format(Math.round(num(s.target))) : '';
+        document.getElementById('saving-locked-input').checked = !!s.is_locked;
+        document.getElementById('saving-notes-input').value = s.notes || '';
+      } else {
+        document.getElementById('saving-modal-title').textContent = 'Tambah Pos Tabungan';
+        document.getElementById('saving-edit-id').value = '';
+        document.getElementById('saving-name-input').value = '';
+        document.getElementById('saving-balance-input').value = '';
+        document.getElementById('saving-target-input').value = '';
+        document.getElementById('saving-locked-input').checked = true;
+        document.getElementById('saving-notes-input').value = '';
+      }
+      const m = document.getElementById('saving-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeSavingModal() {
+      const m = document.getElementById('saving-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    async function handleSavingSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('saving-edit-id').value;
+      const targetVal = parseCurrency(document.getElementById('saving-target-input').value);
+      const payload = {
+        name: document.getElementById('saving-name-input').value.trim(),
+        balance: parseCurrency(document.getElementById('saving-balance-input').value),
+        target: targetVal > 0 ? targetVal : null,
+        is_locked: document.getElementById('saving-locked-input').checked,
+        notes: document.getElementById('saving-notes-input').value.trim() || null
+      };
+
+      if (state.mockMode) {
+        if (editId) {
+          const s = state.savings.find(x => x.id === Number(editId));
+          if (s) Object.assign(s, payload, { balance: String(payload.balance), target: payload.target ? String(payload.target) : null });
+        } else {
+          state.savings.push({ id: Date.now(), ...payload, balance: String(payload.balance), target: payload.target ? String(payload.target) : null, created_at: new Date().toISOString() });
+        }
+        recomputeMockBalance();
+        closeSavingModal();
+        renderAll();
+        return showToast(editId ? 'Tabungan diperbarui (Demo)' : 'Tabungan dibuat (Demo)');
+      }
+
+      try {
+        if (editId) {
+          await apiFetch(`/savings/${editId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+          showToast('Tabungan diperbarui');
+        } else {
+          await apiFetch('/savings', { method: 'POST', body: JSON.stringify(payload) });
+          showToast('Tabungan berhasil dibuat');
+        }
+        closeSavingModal();
+        await syncAllData();
+      } catch (err) {
+        showToast(`Gagal simpan tabungan: ${err.message}`, 'error');
+      }
+    }
+    async function deleteSaving(id) {
+      if (!confirm('Hapus pos tabungan ini?')) return;
+      if (state.mockMode) {
+        state.savings = state.savings.filter(x => x.id !== id);
+        recomputeMockBalance();
+        renderAll();
+        return showToast('Tabungan dihapus (Demo)');
+      }
+      try {
+        await apiFetch(`/savings/${id}`, { method: 'DELETE' });
+        showToast('Tabungan dihapus');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Gagal hapus tabungan: ${err.message}`, 'error');
+      }
+    }
+
+    function setAllocDir(dir) {
+      state.allocDir = dir;
+      const base = 'py-2 rounded-xl text-xs font-semibold border transition bg-white border-slate-200 text-slate-600';
+      document.getElementById('alloc-dir-deposit').className = dir === 'deposit' ? 'py-2 rounded-xl text-xs font-semibold border transition bg-emerald-50 border-emerald-200 text-emerald-700' : base;
+      document.getElementById('alloc-dir-withdraw').className = dir === 'withdraw' ? 'py-2 rounded-xl text-xs font-semibold border transition bg-amber-50 border-amber-200 text-amber-700' : base;
+    }
+    function openAllocateModal(savingId) {
+      const s = state.savings.find(x => x.id === savingId);
+      if (!s) return;
+      document.getElementById('alloc-saving-id').value = s.id;
+      document.getElementById('alloc-saving-name').textContent = `${s.name} (Saldo: ${formatIDR(s.balance)})`;
+      document.getElementById('alloc-amount').value = '';
+      document.getElementById('alloc-notes').value = '';
+      setAllocDir('deposit');
+      populateDropdowns();
+      const m = document.getElementById('allocate-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeAllocateModal() {
+      const m = document.getElementById('allocate-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    async function handleAllocateSubmit(e) {
+      e.preventDefault();
+      const savingId = Number(document.getElementById('alloc-saving-id').value);
+      const wallet_id = Number(document.getElementById('alloc-wallet').value);
+      const amount = parseCurrency(document.getElementById('alloc-amount').value);
+      const notes = document.getElementById('alloc-notes').value.trim() || null;
+      if (!wallet_id || amount <= 0) return showToast('Pilih wallet dan nominal > 0', 'error');
+
+      if (state.mockMode) {
+        const s = state.savings.find(x => x.id === savingId);
+        const w = state.wallets.find(x => x.id === wallet_id);
+        if (s && w) {
+          if (state.allocDir === 'deposit') {
+            if (num(w.balance) < amount) return showToast('Saldo wallet tidak cukup', 'error');
+            w.balance = String(num(w.balance) - amount);
+            s.balance = String(num(s.balance) + amount);
+          } else {
+            if (num(s.balance) < amount) return showToast('Saldo tabungan tidak cukup', 'error');
+            s.balance = String(num(s.balance) - amount);
+            w.balance = String(num(w.balance) + amount);
+          }
+        }
+        recomputeMockBalance();
+        closeAllocateModal();
+        renderAll();
+        return showToast('Alokasi berhasil (Demo)');
+      }
+
+      try {
+        await apiFetch(`/savings/${savingId}/allocate`, {
+          method: 'POST',
+          body: JSON.stringify({ wallet_id, amount, direction: state.allocDir, notes })
+        });
+        closeAllocateModal();
+        showToast('Alokasi tabungan berhasil');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Alokasi gagal: ${err.message}`, 'error');
+      }
+    }
+
+    // =========================================================================
+    // Transfer
+    // =========================================================================
     function updateTransferPreview() {
       const fromId = Number(document.getElementById('tf-from').value);
       const toId = Number(document.getElementById('tf-to').value);
@@ -1155,6 +1865,7 @@
             { id: Date.now(), wallet_id: from_wallet_id, category_id: null, type: 'Transfer Out', amount: String(amount), name: `Transfer ke ${tw.name}`, notes, rating: null, created_at: new Date().toISOString() }
           );
         }
+        recomputeMockBalance();
         document.getElementById('tf-amount').value = '';
         document.getElementById('tf-notes').value = '';
         btn.disabled = false;
@@ -1178,24 +1889,104 @@
       }
     }
 
+    // =========================================================================
+    // AI Audit
+    // =========================================================================
+    function setAiMode(mode) {
+      state.aiMode = mode;
+      const active = 'p-3.5 rounded-xl border text-left transition bg-zinc-900 border-zinc-900 text-white';
+      const inactive = 'p-3.5 rounded-xl border text-left transition bg-white border-slate-200 text-zinc-700 hover:bg-slate-50';
+      document.getElementById('ai-mode-daily').className = mode === 'daily' ? active : inactive;
+      document.getElementById('ai-mode-deep').className = mode === 'deep' ? active : inactive;
+    }
+
+    async function fetchAiLogs() {
+      if (state.mockMode) return renderAiLogs();
+      try {
+        state.aiLogs = await apiFetch('/ai/logs?limit=20');
+        renderAiLogs();
+      } catch (err) {
+        showToast(`Gagal memuat log AI: ${err.message}`, 'error');
+      }
+    }
+
+    function renderAiLogs() {
+      const container = document.getElementById('ai-logs-list');
+      if (!state.aiLogs.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200/80 p-8 text-center text-sm text-slate-400">Belum ada riwayat audit AI.</div>`;
+        return;
+      }
+      container.innerHTML = state.aiLogs.map(log => `
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${log.mode === 'deep' ? 'bg-zinc-900 text-white' : 'bg-sky-50 text-sky-700 border border-sky-200'}">${esc(log.mode)}</span>
+              <span class="text-[11px] font-mono text-slate-500">${esc(log.model_used)}</span>
+            </div>
+            <span class="text-[11px] text-slate-400">${formatDateTime(log.created_at)}</span>
+          </div>
+          ${log.prompt ? `<p class="text-xs font-medium text-slate-500 italic">"${esc(log.prompt)}"</p>` : ''}
+          <div class="text-sm text-zinc-800 whitespace-pre-wrap leading-relaxed">${esc(log.response)}</div>
+        </div>
+      `).join('');
+    }
+
+    async function runAiAudit() {
+      const question = document.getElementById('ai-question').value.trim() || null;
+      const btn = document.getElementById('ai-run-btn');
+      btn.disabled = true;
+      btn.textContent = 'Menganalisis...';
+
+      if (state.mockMode) {
+        state.aiLogs.unshift({
+          id: Date.now(),
+          mode: state.aiMode,
+          model_used: state.aiMode === 'daily' ? 'gemini-3.5-flash-lite' : 'gemini-3.8-flash',
+          prompt: question || `Audit standar (${state.aiMode})`,
+          response: `(Demo) Uang bebas pakai saat ini ${formatIDR(state.balance.free_to_spend)} dari total ${formatIDR(state.balance.total)}. Tabungan terkunci sebesar ${formatIDR(state.balance.locked_total)}.`,
+          created_at: new Date().toISOString()
+        });
+        document.getElementById('ai-question').value = '';
+        btn.disabled = false;
+        btn.textContent = 'Jalankan Audit AI';
+        renderAiLogs();
+        return showToast('Audit AI selesai (Demo)');
+      }
+
+      try {
+        await apiFetch('/ai/audit', {
+          method: 'POST',
+          body: JSON.stringify({ mode: state.aiMode, question })
+        });
+        document.getElementById('ai-question').value = '';
+        showToast('Audit AI selesai');
+        await fetchAiLogs();
+      } catch (err) {
+        showToast(`Audit AI gagal: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Jalankan Audit AI';
+      }
+    }
+
+    // =========================================================================
+    // CSV & Settings
+    // =========================================================================
     function exportCSV() {
       const header = ['ID', 'Nama', 'Tipe', 'Wallet', 'Kategori', 'Nominal', 'Rating', 'Catatan', 'Tanggal'];
       const csv = [header.join(','), ...state.transactions.map(t =>
-        [t.id, `"${t.name}"`, t.type, `"${walletName(t.wallet_id)}"`, `"${categoryName(t.category_id)}"`, t.amount, t.rating ?? '', `"${t.notes || ''}"`, t.created_at].join(',')
+        [t.id, `"${String(t.name).replace(/"/g, '""')}"`, t.type, `"${walletName(t.wallet_id)}"`, `"${categoryName(t.category_id)}"`, t.amount, t.rating ?? '', `"${String(t.notes || '').replace(/"/g, '""')}"`, t.created_at].join(',')
       )].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `titania-cashflow.csv`;
+      a.download = `titania-cashflow-v0.2.0.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('CSV berhasil diunduh');
     }
 
-    // =========================================================================
-    // Settings
-    // =========================================================================
     function openSettingsModal() {
       document.getElementById('setting-base-url').value = state.baseUrl;
       document.getElementById('setting-mock-toggle').checked = state.mockMode;
@@ -1215,6 +2006,7 @@
       closeSettingsModal();
       showToast('Pengaturan disimpan', 'info');
       state.wallets = [];
+      state.categories = [];
       syncAllData();
     }
 

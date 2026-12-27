@@ -3,3 +3,4 @@ pydantic-settings
 fastapi[standard]
 uvicorn[standard]
 sqlalchemy[asyncio]
+google-genai

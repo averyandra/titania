@@ -4,9 +4,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
 from database import Base, engine
-import models  # noqa: F401 - memastikan semua tabel terdaftar di Base.metadata
-from routers import categories, transactions, wallets
+import models  # noqa: F401
+from routers import ai, categories, savings, summary, transactions, wallets
 from schemas import RootRes
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -32,10 +33,13 @@ app.add_middleware(
 )
 
 app.include_router(wallets.router)
+app.include_router(savings.router)
 app.include_router(categories.router)
 app.include_router(transactions.router)
+app.include_router(summary.router)
+app.include_router(ai.router)
 
 
 @app.get("/", response_model=RootRes, tags=["Health"])
 async def root():
-    return {"msg": f"Titania API running. Docs: /docs"}
+    return {"msg": "Titania API running. Docs: /docs", "version": settings.app_version}
