@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Titania Cashflow v0.2.0</title>
+  <title>Titania Cashflow v0.2.1</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -50,7 +50,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="font-bold text-zinc-900 tracking-tight truncate">Titania</span>
-            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">v0.2.0</span>
+            <span id="sidebar-version" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">v0.2.1</span>
           </div>
           <p class="text-[11px] text-slate-400 truncate">Personal Cashflow</p>
         </div>
@@ -116,7 +116,7 @@
             </div>
             <div class="min-w-0">
               <p class="font-bold text-sm text-zinc-900 lg:hidden truncate">Titania Cashflow</p>
-              <p class="hidden lg:block text-xs font-medium text-slate-500">Titania API <span id="header-version">v0.2.0</span> &middot; Personal Finance</p>
+              <p class="hidden lg:block text-xs font-medium text-slate-500">Titania API <span id="header-version">v0.2.1</span> &middot; Personal Finance</p>
             </div>
           </div>
 
@@ -170,13 +170,13 @@
             <div class="bg-zinc-900 text-white rounded-2xl p-5 shadow-sm border border-zinc-800">
               <p class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Bebas Pakai (Networth)</p>
               <p id="kpi-free" class="text-2xl font-bold mt-2 tabular-nums">Rp 0</p>
-              <p class="text-[11px] text-zinc-400 mt-2">Wallet + tabungan tidak terkunci</p>
+              <p class="text-[11px] text-zinc-400 mt-2">Total fisik &minus; tabungan terkunci</p>
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
-              <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Keseluruhan</p>
+              <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Fisik Wallet</p>
               <p id="kpi-total-balance" class="text-2xl font-bold text-zinc-900 mt-2 tabular-nums">Rp 0</p>
-              <p id="kpi-wallet-saving-meta" class="text-[11px] text-slate-400 mt-2">Wallet + Tabungan</p>
+              <p id="kpi-wallet-saving-meta" class="text-[11px] text-slate-400 mt-2">Termasuk seluruh tabungan</p>
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
@@ -212,11 +212,11 @@
             </div>
           </div>
 
-          <!-- Dynamic Wallets Grid -->
+          <!-- Dynamic Wallets Grid (Total vs Available vs Locked) -->
           <div>
             <div class="flex items-center justify-between mb-3">
               <h2 class="text-sm font-semibold text-zinc-900">Daftar Wallet</h2>
-              <span class="text-[11px] text-slate-400">Klik ikon edit/hapus di kartu wallet</span>
+              <span class="text-[11px] text-slate-400">Menampilkan total fisik &amp; dana bebas pakai</span>
             </div>
             <div id="wallets-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
           </div>
@@ -259,12 +259,12 @@
           </div>
         </section>
 
-        <!-- VIEW 2: SAVINGS (MULTI-TABUNGAN) -->
+        <!-- VIEW 2: SAVINGS (MULTI-TABUNGAN PER WALLET) -->
         <section id="view-savings" class="hidden space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Multi-Tabungan</h1>
-              <p class="text-sm text-slate-500 mt-0.5">Pisahkan uang jajan, skincare, kost, dan pos khusus lainnya.</p>
+              <p class="text-sm text-slate-500 mt-0.5">Uang tetap di wallet asal, tapi porsi terkunci dipisahkan dari dana bebas pakai.</p>
             </div>
             <button onclick="openSavingModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-sm transition">
               + Pos Tabungan
@@ -352,11 +352,11 @@
           </div>
         </section>
 
-        <!-- VIEW 4: TRANSFER -->
+        <!-- VIEW 4: TRANSFER (WITH ADMIN FEE) -->
         <section id="view-transfer" class="hidden space-y-5 max-w-2xl">
           <div>
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Transfer Antar Wallet</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Kirim saldo melalui <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">POST /transfer</code></p>
+            <p class="text-sm text-slate-500 mt-0.5">Kirim saldo melalui <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">POST /transfer</code> lengkap dengan biaya admin opsional.</p>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
@@ -372,21 +372,33 @@
                 </div>
               </div>
 
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1.5">Nominal Transfer (IDR)</label>
-                <div class="relative">
-                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400">Rp</span>
-                  <input id="tf-amount" oninput="formatCurrencyInput(this); updateTransferPreview();" type="text" inputmode="numeric" placeholder="0" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-base font-bold text-zinc-900 tabular-nums" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1.5">Nominal Transfer (IDR)</label>
+                  <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400">Rp</span>
+                    <input id="tf-amount" oninput="formatCurrencyInput(this); updateTransferPreview();" type="text" inputmode="numeric" placeholder="0" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-base font-bold text-zinc-900 tabular-nums" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1.5">Biaya Admin (Opsional)</label>
+                  <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400">Rp</span>
+                    <input id="tf-admin-fee" oninput="formatCurrencyInput(this); updateTransferPreview();" type="text" inputmode="numeric" placeholder="0 (Gratis)" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-base font-bold text-rose-600 tabular-nums" />
+                  </div>
                 </div>
               </div>
 
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1.5">Catatan (Opsional)</label>
-                <input id="tf-notes" type="text" placeholder="Contoh: Top up GoPay" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm" />
+                <input id="tf-notes" type="text" placeholder="Contoh: Top up GoPay via Alfamart / Konter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm" />
               </div>
 
               <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-4 space-y-2.5">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Pratinjau Saldo</p>
+                <div class="flex items-center justify-between">
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Pratinjau Saldo</p>
+                  <p class="text-[11px] font-medium text-slate-600">Total potong pengirim: <span id="prev-total-deduct" class="font-bold text-rose-600 tabular-nums">Rp 0</span></p>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div class="bg-white rounded-lg p-3 border border-slate-100">
                     <p id="prev-from-label" class="font-semibold text-zinc-700">Asal</p>
@@ -408,17 +420,27 @@
           </div>
         </section>
 
-        <!-- VIEW 5: KATEGORI -->
-        <section id="view-categories" class="hidden space-y-5 max-w-2xl">
+        <!-- VIEW 5: KATEGORI (SPLIT BY TYPE + SUB-CATEGORY) -->
+        <section id="view-categories" class="hidden space-y-5 max-w-3xl">
           <div>
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Kategori Transaksi</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Tambah, ubah (<code class="font-mono text-xs">PATCH</code>), atau hapus (<code class="font-mono text-xs">DELETE</code>) kategori.</p>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Kategori &amp; Sub-Kategori</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Dipisah berdasarkan tipe (<code class="font-mono text-xs">Income</code>, <code class="font-mono text-xs">Expense</code>, <code class="font-mono text-xs">Refund</code>) dengan dukungan <code class="font-mono text-xs">parent_id</code>.</p>
+          </div>
+
+          <!-- Tabs by CategoryType -->
+          <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1 rounded-xl">
+            <button onclick="setCatTab('Expense')" id="cat-tab-Expense" class="py-2 rounded-lg text-xs font-semibold transition">Expense</button>
+            <button onclick="setCatTab('Income')" id="cat-tab-Income" class="py-2 rounded-lg text-xs font-semibold transition">Income</button>
+            <button onclick="setCatTab('Refund')" id="cat-tab-Refund" class="py-2 rounded-lg text-xs font-semibold transition">Refund</button>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
-            <form onsubmit="handleCreateCategory(event)" class="flex gap-2">
-              <input id="new-category-name" required maxlength="50" type="text" placeholder="Nama kategori baru (misal: Makan, Internet)..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm" />
-              <button type="submit" class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shrink-0 transition">Tambah</button>
+            <form onsubmit="handleCreateCategory(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <input id="new-category-name" required maxlength="50" type="text" placeholder="Nama kategori / sub-kategori..." class="sm:col-span-6 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm" />
+              <select id="new-category-parent" class="sm:col-span-4 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-xs font-medium text-slate-700">
+                <option value="">(Kategori Utama)</option>
+              </select>
+              <button type="submit" class="sm:col-span-2 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shrink-0 transition">Tambah</button>
             </form>
           </div>
 
@@ -489,9 +511,9 @@
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" /></svg>
       <span class="text-[10px] font-medium">Transfer</span>
     </button>
-    <button onclick="navigate('ai')" data-bnav="ai" class="bnav-item flex flex-col items-center justify-center gap-1 flex-1 py-1 text-slate-500">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" /></svg>
-      <span class="text-[10px] font-medium">AI Audit</span>
+    <button onclick="navigate('categories')" data-bnav="categories" class="bnav-item flex flex-col items-center justify-center gap-1 flex-1 py-1 text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" /></svg>
+      <span class="text-[10px] font-medium">Kategori</span>
     </button>
   </nav>
 
@@ -533,7 +555,7 @@
             <select id="tx-wallet" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none text-xs font-medium"></select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Kategori (Opsional)</label>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Kategori (<span id="tx-cat-type-label">Expense</span>)</label>
             <select id="tx-category" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none text-xs font-medium"></select>
           </div>
         </div>
@@ -572,7 +594,7 @@
           <input id="wallet-name-input" required maxlength="50" type="text" placeholder="Contoh: Cash atau GoPay" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Saldo (IDR)</label>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Total Saldo Fisik (IDR)</label>
           <input id="wallet-balance-input" oninput="formatCurrencyInput(this)" type="text" inputmode="numeric" placeholder="0" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm font-bold tabular-nums" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -583,7 +605,7 @@
     </div>
   </div>
 
-  <!-- Modal: Tambah / Edit Saving -->
+  <!-- Modal: Tambah / Edit Saving (no initial balance in v0.2.1 SavingCreate) -->
   <div id="saving-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -598,27 +620,22 @@
           <label class="block text-xs font-medium text-slate-600 mb-1">Nama Tabungan</label>
           <input id="saving-name-input" required maxlength="50" type="text" placeholder="Contoh: Kost, Skincare, Uang Jajan" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Saldo Awal (IDR)</label>
-            <input id="saving-balance-input" oninput="formatCurrencyInput(this)" type="text" inputmode="numeric" placeholder="0" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm font-bold tabular-nums" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Target (Opsional)</label>
-            <input id="saving-target-input" oninput="formatCurrencyInput(this)" type="text" inputmode="numeric" placeholder="0" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm font-bold tabular-nums" />
-          </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Target (Opsional, IDR)</label>
+          <input id="saving-target-input" oninput="formatCurrencyInput(this)" type="text" inputmode="numeric" placeholder="0" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm font-bold tabular-nums" />
         </div>
         <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
           <input id="saving-locked-input" type="checkbox" checked class="w-4 h-4 accent-zinc-900" />
           <div>
             <p class="text-xs font-semibold text-zinc-900">Kunci Saldo (is_locked)</p>
-            <p class="text-[11px] text-slate-500">Saldo ini dipisahkan dari Uang Bebas Pakai.</p>
+            <p class="text-[11px] text-slate-500">Memisahkan dana ini dari saldo boleh dipakai di tiap wallet.</p>
           </div>
         </label>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Catatan (Opsional)</label>
           <input id="saving-notes-input" type="text" placeholder="Contoh: Jatuh tempo tiap tanggal 5" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm" />
         </div>
+        <p class="text-[11px] text-slate-400">Untuk mengisi saldo tabungan, gunakan tombol <strong>Setor / Tarik Saldo</strong> setelah pos dibuat agar asal wallet tercatat.</p>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeSavingModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
           <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800">Simpan</button>
@@ -642,11 +659,11 @@
       <form onsubmit="handleAllocateSubmit(event)" class="p-5 space-y-4">
         <input type="hidden" id="alloc-saving-id" value="" />
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="alloc-dir-deposit" onclick="setAllocDir('deposit')" class="py-2 rounded-xl text-xs font-semibold border transition">Setor (Deposit)</button>
-          <button type="button" id="alloc-dir-withdraw" onclick="setAllocDir('withdraw')" class="py-2 rounded-xl text-xs font-semibold border transition">Tarik (Withdraw)</button>
+          <button type="button" id="alloc-dir-deposit" onclick="setAllocDir('deposit')" class="py-2 rounded-xl text-xs font-semibold border transition">Setor (Kunci)</button>
+          <button type="button" id="alloc-dir-withdraw" onclick="setAllocDir('withdraw')" class="py-2 rounded-xl text-xs font-semibold border transition">Tarik (Buka)</button>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Wallet</label>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Sumber / Tujuan Wallet</label>
           <select id="alloc-wallet" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 outline-none text-xs font-medium"></select>
         </div>
         <div>
@@ -655,7 +672,7 @@
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Catatan (Opsional)</label>
-          <input id="alloc-notes" type="text" placeholder="Contoh: Sisihkan uang kost" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 outline-none text-sm" />
+          <input id="alloc-notes" type="text" placeholder="Contoh: Sisihkan dari GoPay" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 outline-none text-sm" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeAllocateModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
@@ -679,6 +696,18 @@
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Nama Kategori</label>
           <input id="cat-edit-name" required maxlength="50" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Tipe</label>
+          <select id="cat-edit-type" onchange="refreshEditCatParentOptions()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 outline-none text-xs font-medium">
+            <option value="Expense">Expense</option>
+            <option value="Income">Income</option>
+            <option value="Refund">Refund</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Parent Kategori (Opsional)</label>
+          <select id="cat-edit-parent" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 outline-none text-xs font-medium"></select>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeCategoryModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
@@ -732,7 +761,7 @@
 
   <script>
     // =========================================================================
-    // Config & State
+    // Config & State (v0.2.1)
     // =========================================================================
     const STORAGE_URL = 'titania_api_url';
     const STORAGE_MOCK = 'titania_mock_mode';
@@ -745,11 +774,11 @@
       modalType: 'Expense',
       modalRating: null,
       allocDir: 'deposit',
+      catTab: 'Expense',
       aiMode: 'daily',
-      apiVersion: '0.2.0',
+      apiVersion: '0.2.1',
       balance: {
         total: 0,
-        wallet_total: 0,
         saving_total: 0,
         locked_total: 0,
         free_to_spend: 0
@@ -764,29 +793,33 @@
 
     const MOCK_SEED = {
       wallets: [
-        { id: 1, name: 'Cash', balance: '850000.00' },
-        { id: 2, name: 'GoPay', balance: '1650000.00' }
+        { id: 1, name: 'Cash', balance: '850000.00', locked_saving_balance: '100000.00', available_balance: '750000.00' },
+        { id: 2, name: 'GoPay', balance: '1000000.00', locked_saving_balance: '200000.00', available_balance: '800000.00' }
       ],
       savings: [
-        { id: 1, name: 'Kost', balance: '1500000.00', target: '1500000.00', is_locked: true, notes: 'Jatuh tempo tgl 5', created_at: '2026-12-01T08:00:00Z' },
-        { id: 2, name: 'Skincare', balance: '350000.00', target: '500000.00', is_locked: true, notes: 'Restock bulanan', created_at: '2026-12-02T08:00:00Z' },
-        { id: 3, name: 'Uang Jajan', balance: '400000.00', target: '600000.00', is_locked: false, notes: 'Boleh dipakai bebas', created_at: '2026-12-02T09:00:00Z' }
+        {
+          id: 1, name: 'Skincare', balance: '300000.00', target: '500000.00', is_locked: true, notes: 'Restock bulanan',
+          created_at: '2026-12-02T08:00:00Z',
+          allocations: [
+            { wallet_id: 2, wallet_name: 'GoPay', balance: '200000.00' },
+            { wallet_id: 1, wallet_name: 'Cash', balance: '100000.00' }
+          ]
+        }
       ],
       categories: [
-        { id: 1, name: 'Makan' },
-        { id: 2, name: 'Bayar Kost' },
-        { id: 3, name: 'Internet' },
-        { id: 4, name: 'Jajan' },
-        { id: 5, name: 'Transportasi' }
+        { id: 1, name: 'Makan & Minum', type: 'Expense', parent_id: null },
+        { id: 2, name: 'Makan Siang', type: 'Expense', parent_id: 1 },
+        { id: 3, name: 'Kopi & Jajan', type: 'Expense', parent_id: 1 },
+        { id: 4, name: 'Gaji', type: 'Income', parent_id: null },
+        { id: 5, name: 'Refund Pesanan', type: 'Refund', parent_id: null }
       ],
       transactions: [
-        { id: 101, wallet_id: 2, category_id: null, type: 'Income', amount: '6500000.00', name: 'Gaji Bulanan', notes: 'Transfer Desember', rating: 5, created_at: '2026-12-01T08:00:00Z' },
-        { id: 102, wallet_id: 1, category_id: 2, type: 'Expense', amount: '1500000.00', name: 'Bayar Kost', notes: 'Kamar 2B', rating: 4, created_at: '2026-12-03T10:15:00Z' },
-        { id: 103, wallet_id: 2, category_id: 1, type: 'Expense', amount: '42000.00', name: 'Makan Siang', notes: 'Ayam bakar', rating: 4, created_at: '2026-12-20T12:30:00Z' },
-        { id: 104, wallet_id: 2, category_id: 1, type: 'Refund', amount: '42000.00', name: 'Refund Pesanan Batal', notes: 'Driver cancel', rating: 4, created_at: '2026-12-22T13:05:00Z' }
+        { id: 101, wallet_id: 2, category_id: 4, type: 'Income', amount: '1000000.00', name: 'Gaji Bulanan', notes: 'Transfer', rating: 5, created_at: '2026-12-01T08:00:00Z' },
+        { id: 102, wallet_id: 2, category_id: 2, type: 'Expense', amount: '25000.00', name: 'Ayam Bakar', notes: 'Makan siang', rating: 4, created_at: '2026-12-20T12:30:00Z' },
+        { id: 103, wallet_id: 2, category_id: 5, type: 'Refund', amount: '25000.00', name: 'Refund Batal', notes: 'Driver cancel', rating: 4, created_at: '2026-12-22T13:05:00Z' }
       ],
       aiLogs: [
-        { id: 1, mode: 'daily', model_used: 'gemini-3.5-flash-lite', prompt: 'Ringkasan harian', response: 'Arus kas 7 hari terakhir terpantau aman. Uang bebas pakai masih mencukupi karena pos Kost dan Skincare sudah terpisah dan terkunci.', created_at: '2026-12-27T20:00:00Z' }
+        { id: 1, mode: 'daily', model_used: 'gemini-3.5-flash-lite', prompt: 'Ringkasan harian', response: 'Dana di GoPay total Rp 1.000.000 dengan Rp 200.000 terkunci untuk Skincare, sehingga bebas pakai Rp 800.000.', created_at: '2026-12-27T20:00:00Z' }
       ]
     };
 
@@ -824,10 +857,15 @@
       const w = state.wallets.find(x => x.id === Number(id));
       return w ? w.name : `Wallet #${id}`;
     }
-    function categoryName(id) {
+    function categoryFullName(id) {
       if (id === null || id === undefined) return '—';
       const c = state.categories.find(x => x.id === Number(id));
-      return c ? c.name : `Kat #${id}`;
+      if (!c) return `Kat #${id}`;
+      if (c.parent_id) {
+        const p = state.categories.find(x => x.id === c.parent_id);
+        return p ? `${p.name} › ${c.name}` : c.name;
+      }
+      return c.name;
     }
     function isGoPay(name) { return String(name || '').toLowerCase().includes('gopay'); }
     function isPositiveType(type) { return type === 'Income' || type === 'Refund' || type === 'Transfer In'; }
@@ -858,7 +896,7 @@
       el.textContent = msg;
       c.appendChild(el);
       requestAnimationFrame(() => el.classList.remove('opacity-0', '-translate-y-2'));
-      setTimeout(() => { el.classList.add('opacity-0', '-translate-y-2'); setTimeout(() => el.remove(), 300); }, 3000);
+      setTimeout(() => { el.classList.add('opacity-0', '-translate-y-2'); setTimeout(() => el.remove(), 300); }, 3200);
     }
 
     function updateSwaggerLinks() {
@@ -885,15 +923,38 @@
     }
 
     function recomputeMockBalance() {
-      const wt = state.wallets.reduce((s, w) => s + num(w.balance), 0);
-      const st = state.savings.reduce((s, x) => s + num(x.balance), 0);
-      const lt = state.savings.filter(x => x.is_locked).reduce((s, x) => s + num(x.balance), 0);
+      // Recompute locked per wallet from savings allocations
+      const lockedPerWallet = {};
+      state.wallets.forEach(w => { lockedPerWallet[w.id] = 0; });
+      let savingTotal = 0;
+      let lockedTotal = 0;
+
+      state.savings.forEach(s => {
+        const bal = (s.allocations || []).reduce((a, b) => a + num(b.balance), 0);
+        s.balance = String(bal);
+        savingTotal += bal;
+        if (s.is_locked) {
+          lockedTotal += bal;
+          (s.allocations || []).forEach(al => {
+            lockedPerWallet[al.wallet_id] = (lockedPerWallet[al.wallet_id] || 0) + num(al.balance);
+          });
+        }
+      });
+
+      let total = 0;
+      state.wallets.forEach(w => {
+        const bal = num(w.balance);
+        const locked = lockedPerWallet[w.id] || 0;
+        w.locked_saving_balance = String(locked);
+        w.available_balance = String(bal - locked);
+        total += bal;
+      });
+
       state.balance = {
-        wallet_total: wt,
-        saving_total: st,
-        locked_total: lt,
-        total: wt + st,
-        free_to_spend: wt + (st - lt)
+        total,
+        saving_total: savingTotal,
+        locked_total: lockedTotal,
+        free_to_spend: total - lockedTotal
       };
     }
 
@@ -937,6 +998,7 @@
         if (res?.version) {
           state.apiVersion = res.version;
           document.getElementById('header-version').textContent = `v${res.version}`;
+          document.getElementById('sidebar-version').textContent = `v${res.version}`;
         }
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
         txt.textContent = 'Online';
@@ -968,16 +1030,13 @@
       const total_income = sum(inc), total_expense = sum(exp), total_refund = sum(ref);
       const catMap = {};
       txs.filter(t => t.type === 'Expense').forEach(t => {
-        const name = t.category_id ? categoryName(t.category_id) : 'Tanpa Kategori';
+        const name = t.category_id ? categoryFullName(t.category_id) : 'Tanpa Kategori';
         if (!catMap[name]) catMap[name] = { category_id: t.category_id, category_name: name, total: 0, count: 0 };
         catMap[name].total += num(t.amount);
         catMap[name].count += 1;
       });
       return {
-        days,
-        total_income,
-        total_expense,
-        total_refund,
+        days, total_income, total_expense, total_refund,
         net_cashflow: (total_income + total_refund) - total_expense,
         daily_avg_expense: days ? total_expense / days : 0,
         median_expense: med(exp),
@@ -1013,7 +1072,6 @@
         ]);
         state.balance = {
           total: num(balRes.total),
-          wallet_total: num(balRes.wallet_total),
           saving_total: num(balRes.saving_total),
           locked_total: num(balRes.locked_total),
           free_to_spend: num(balRes.free_to_spend)
@@ -1066,9 +1124,13 @@
     }
 
     function populateDropdowns() {
-      const wOpts = state.wallets.map(w => `<option value="${w.id}">${esc(w.name)} (${formatIDR(w.balance)})</option>`).join('');
+      const wOpts = state.wallets.map(w =>
+        `<option value="${w.id}">${esc(w.name)} — Bebas: ${formatIDR(w.available_balance ?? w.balance)}</option>`
+      ).join('');
       const wFilter = `<option value="">Semua Wallet</option>` + state.wallets.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('');
-      const cFilter = `<option value="">Semua Kategori</option>` + state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+      const cFilter = `<option value="">Semua Kategori</option>` + state.categories.map(c =>
+        `<option value="${c.id}">[${esc(c.type)}] ${esc(categoryFullName(c.id))}</option>`
+      ).join('');
 
       document.getElementById('filter-wallet').innerHTML = wFilter;
       document.getElementById('filter-category').innerHTML = cFilter;
@@ -1084,8 +1146,30 @@
         tfTo.selectedIndex = 1;
       }
 
-      document.getElementById('tx-category').innerHTML = `<option value="">Tanpa Kategori</option>` +
-        state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+      populateTxCategoryDropdown(state.modalType);
+    }
+
+    function populateTxCategoryDropdown(type, selectedId = '') {
+      document.getElementById('tx-cat-type-label').textContent = type;
+      const list = state.categories.filter(c => c.type === type);
+      const parents = list.filter(c => !c.parent_id);
+      const options = [`<option value="">Tanpa Kategori</option>`];
+
+      parents.forEach(p => {
+        options.push(`<option value="${p.id}">${esc(p.name)}</option>`);
+        list.filter(sub => sub.parent_id === p.id).forEach(sub => {
+          options.push(`<option value="${sub.id}">&nbsp;&nbsp;↳ ${esc(p.name)} › ${esc(sub.name)}</option>`);
+        });
+      });
+
+      // Fallback in case any sub has parent outside filtered list
+      list.filter(c => c.parent_id && !parents.some(p => p.id === c.parent_id)).forEach(c => {
+        options.push(`<option value="${c.id}">${esc(c.name)}</option>`);
+      });
+
+      const el = document.getElementById('tx-category');
+      el.innerHTML = options.join('');
+      if (selectedId !== null && selectedId !== undefined) el.value = String(selectedId);
     }
 
     function renderAll() {
@@ -1107,7 +1191,7 @@
 
       document.getElementById('kpi-free').textContent = formatIDR(b.free_to_spend);
       document.getElementById('kpi-total-balance').textContent = formatIDR(b.total);
-      document.getElementById('kpi-wallet-saving-meta').textContent = `Wallet ${formatIDR(b.wallet_total)} · Tab. ${formatIDR(b.saving_total)}`;
+      document.getElementById('kpi-wallet-saving-meta').textContent = `Tabungan total: ${formatIDR(b.saving_total)}`;
       document.getElementById('kpi-locked').textContent = formatIDR(b.locked_total);
       document.getElementById('kpi-saving-count').textContent = `${state.savings.length} pos tabungan`;
 
@@ -1125,7 +1209,7 @@
       document.getElementById('stat-max').textContent = formatIDR(sum.max_expense);
       document.getElementById('stat-refund').textContent = formatIDR(sum.total_refund);
 
-      // Wallet cards with Edit/Delete
+      // Wallet cards (Total Fisik vs Boleh Dipakai vs Terkunci)
       const grid = document.getElementById('wallets-grid');
       if (!state.wallets.length) {
         grid.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
@@ -1133,10 +1217,11 @@
           <p class="text-xs text-slate-500 mt-1">Klik tombol "+ Wallet" untuk menambahkan Cash atau GoPay.</p>
         </div>`;
       } else {
-        const denom = b.wallet_total > 0 ? b.wallet_total : 1;
         grid.innerHTML = state.wallets.map(w => {
-          const bal = num(w.balance);
-          const pct = b.wallet_total > 0 ? Math.round((bal / denom) * 100) : 0;
+          const totalBal = num(w.balance);
+          const lockedBal = num(w.locked_saving_balance);
+          const availBal = w.available_balance !== undefined ? num(w.available_balance) : (totalBal - lockedBal);
+          const lockedPct = totalBal > 0 ? Math.min(100, Math.round((lockedBal / totalBal) * 100)) : 0;
           const gp = isGoPay(w.name);
           return `
             <div class="bg-white rounded-2xl border ${gp ? 'border-sky-200/80' : 'border-slate-200/80'} p-5 shadow-sm">
@@ -1144,7 +1229,7 @@
                 <div class="flex items-center gap-3 min-w-0">
                   ${gp
                     ? `<div class="w-10 h-10 rounded-xl bg-[#00AED6] flex items-center justify-center shrink-0">
-                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none"><path d="M5.5 7.5C5.5 6.395 6.395 5.5 7.5 5.5H16.5C17.605 5.5 18.5 6.395 18.5 7.5V9H14.2C12.543 9 11.2 10.343 11.2 12C11.2 13.657 12.543 15 14.2 15H18.5V16.5C18.5 17.605 17.605 18.5 16.5 18.5H7.5C6.395 18.5 5.5 17.605 5.5 16.5V7.5Z" fill="white"/><circle cx="14.3" cy="12" r="1.05" fill="#00AED6"/></svg>
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none"><path d="M5.5 7.5C5.5 6.395 6.395 5.5 7.5 5.5H16.5C17.605 5.5 18.5 6.395 18.5 7.5V9.8H14.2C12.543 9.8 11.2 10.343 11.2 12C11.2 13.657 12.543 15 14.2 15H18.5V16.5C18.5 17.605 17.605 18.5 16.5 18.5H7.5C6.395 18.5 5.5 17.605 5.5 16.5V7.5Z" fill="white"/><circle cx="14.3" cy="12" r="1.05" fill="#00AED6"/></svg>
                       </div>`
                     : `<div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-100 shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" /></svg>
@@ -1152,7 +1237,7 @@
                   }
                   <div class="min-w-0">
                     <p class="text-sm font-bold text-zinc-900 truncate">${esc(w.name)}</p>
-                    <p class="text-[11px] text-slate-400">ID #${w.id} · ${pct}%</p>
+                    <p class="text-[11px] text-slate-400">ID #${w.id}</p>
                   </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
@@ -1164,9 +1249,26 @@
                   </button>
                 </div>
               </div>
-              <p class="text-2xl font-bold text-zinc-900 mt-4 tabular-nums">${formatIDR(bal)}</p>
-              <div class="w-full h-1.5 bg-slate-100 rounded-full mt-3 overflow-hidden">
-                <div class="h-full ${gp ? 'bg-[#00AED6]' : 'bg-amber-500'} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+
+              <div class="mt-4">
+                <p class="text-[11px] font-medium text-slate-500">Boleh Dipakai (Available)</p>
+                <p class="text-2xl font-bold text-zinc-900 tabular-nums">${formatIDR(availBal)}</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-slate-100 text-xs">
+                <div>
+                  <p class="text-[10px] uppercase tracking-wider text-slate-400">Total Fisik</p>
+                  <p class="font-semibold text-zinc-800 tabular-nums mt-0.5">${formatIDR(totalBal)}</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-[10px] uppercase tracking-wider text-amber-600">Terkunci</p>
+                  <p class="font-semibold text-amber-700 tabular-nums mt-0.5">${formatIDR(lockedBal)}</p>
+                </div>
+              </div>
+
+              <div class="w-full h-1.5 bg-slate-100 rounded-full mt-3 overflow-hidden flex">
+                <div class="h-full ${gp ? 'bg-[#00AED6]' : 'bg-emerald-500'}" style="width: ${100 - lockedPct}%" title="Boleh dipakai"></div>
+                <div class="h-full bg-amber-400" style="width: ${lockedPct}%" title="Terkunci di tabungan"></div>
               </div>
             </div>
           `;
@@ -1184,7 +1286,7 @@
               <p class="text-sm font-semibold text-zinc-900 truncate">${esc(t.name)}</p>
               <div class="flex flex-wrap items-center gap-2 mt-0.5 text-[11px] text-slate-500">
                 ${typeBadgeHTML(t.type)}
-                <span>${esc(categoryName(t.category_id))}</span>
+                <span>${esc(categoryFullName(t.category_id))}</span>
                 <span>&middot;</span>
                 <span>${formatDate(t.created_at)}</span>
                 ${walletBadgeHTML(walletName(t.wallet_id))}
@@ -1246,7 +1348,7 @@
     }
 
     // =========================================================================
-    // Render: Savings (Multi-Tabungan)
+    // Render: Savings (with Wallet Allocation Breakdown)
     // =========================================================================
     function renderSavings() {
       document.getElementById('sav-kpi-total').textContent = formatIDR(state.balance.saving_total);
@@ -1266,6 +1368,7 @@
         const bal = num(s.balance);
         const target = s.target ? num(s.target) : 0;
         const pct = target > 0 ? Math.min(100, Math.round((bal / target) * 100)) : 0;
+        const allocs = s.allocations || [];
         return `
           <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col justify-between gap-4">
             <div>
@@ -1290,8 +1393,17 @@
               </div>
 
               <p class="text-2xl font-bold text-zinc-900 mt-4 tabular-nums">${formatIDR(bal)}</p>
+
+              <!-- Allocation breakdown by wallet -->
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                ${allocs.length
+                  ? allocs.map(a => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-zinc-700 border border-slate-200">${esc(a.wallet_name)}: <strong class="tabular-nums">${formatIDR(a.balance)}</strong></span>`).join('')
+                  : `<span class="text-[11px] text-slate-400 italic">Belum ada dana dialokasikan</span>`
+                }
+              </div>
+
               ${target > 0 ? `
-                <div class="mt-3">
+                <div class="mt-3 pt-2 border-t border-slate-100">
                   <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
                     <span>Target: ${formatIDR(target)}</span>
                     <span class="font-semibold tabular-nums">${pct}%</span>
@@ -1352,7 +1464,7 @@
               <p class="text-[11px] text-slate-500 truncate max-w-[200px]">${esc(t.notes || '—')}</p>
             </td>
             <td class="py-3 px-4">${typeBadgeHTML(t.type)}</td>
-            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${esc(categoryName(t.category_id))}</span></td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${esc(categoryFullName(t.category_id))}</span></td>
             <td class="py-3 px-4">${walletBadgeHTML(walletName(t.wallet_id))}</td>
             <td class="py-3 px-4 text-xs text-slate-600 tabular-nums">${formatDate(t.created_at)}</td>
             <td class="py-3 px-4 hidden md:table-cell text-amber-400 text-xs tracking-tighter">${r}</td>
@@ -1367,44 +1479,102 @@
     }
 
     // =========================================================================
-    // Categories CRUD
+    // Categories CRUD (Split by Type + Sub-Category)
     // =========================================================================
+    function setCatTab(type) {
+      state.catTab = type;
+      ['Expense', 'Income', 'Refund'].forEach(t => {
+        const btn = document.getElementById(`cat-tab-${t}`);
+        btn.className = t === type
+          ? 'py-2 rounded-lg text-xs font-semibold transition bg-white text-zinc-900 shadow-sm'
+          : 'py-2 rounded-lg text-xs font-semibold transition text-slate-500 hover:text-zinc-900';
+      });
+      renderCategories();
+    }
+
     function renderCategories() {
+      // Populate parent dropdown for creation form based on active tab
+      const tabCats = state.categories.filter(c => c.type === state.catTab);
+      const parents = tabCats.filter(c => !c.parent_id);
+      const pSel = document.getElementById('new-category-parent');
+      pSel.innerHTML = `<option value="">(Kategori Utama)</option>` +
+        parents.map(p => `<option value="${p.id}">Sub dari: ${esc(p.name)}</option>`).join('');
+
       const list = document.getElementById('categories-list');
-      if (!state.categories.length) {
-        list.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Belum ada kategori.</div>`;
+      if (!tabCats.length) {
+        list.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Belum ada kategori untuk tipe <strong>${esc(state.catTab)}</strong>.</div>`;
         return;
       }
-      list.innerHTML = state.categories.map(c => `
-        <div class="px-5 py-3.5 flex items-center justify-between gap-2">
-          <div>
-            <span class="text-sm font-medium text-zinc-900">${esc(c.name)}</span>
-            <span class="ml-2 text-[11px] font-mono text-slate-400">#${c.id}</span>
+
+      const rows = [];
+      parents.forEach(p => {
+        rows.push(`
+          <div class="px-5 py-3.5 flex items-center justify-between gap-2 bg-white">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-zinc-900">${esc(p.name)}</span>
+              <span class="text-[11px] font-mono text-slate-400">#${p.id}</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="openCategoryModal(${p.id})" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100">Edit</button>
+              <button onclick="deleteCategory(${p.id})" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50">Hapus</button>
+            </div>
           </div>
-          <div class="flex items-center gap-1">
-            <button onclick="openCategoryModal(${c.id})" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100">Edit</button>
-            <button onclick="deleteCategory(${c.id})" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50">Hapus</button>
+        `);
+        const subs = tabCats.filter(s => s.parent_id === p.id);
+        subs.forEach(sub => {
+          rows.push(`
+            <div class="pl-10 pr-5 py-2.5 flex items-center justify-between gap-2 bg-slate-50/50">
+              <div class="flex items-center gap-2">
+                <span class="text-slate-400 text-xs">↳</span>
+                <span class="text-xs font-medium text-zinc-800">${esc(sub.name)}</span>
+                <span class="text-[10px] font-mono text-slate-400">#${sub.id}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="openCategoryModal(${sub.id})" class="px-2 py-0.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-200/70">Edit</button>
+                <button onclick="deleteCategory(${sub.id})" class="px-2 py-0.5 rounded-lg text-[11px] font-medium text-rose-600 hover:bg-rose-50">Hapus</button>
+              </div>
+            </div>
+          `);
+        });
+      });
+
+      // Orphan sub-categories if any
+      tabCats.filter(c => c.parent_id && !parents.some(p => p.id === c.parent_id)).forEach(c => {
+        rows.push(`
+          <div class="px-5 py-3 flex items-center justify-between gap-2">
+            <span class="text-sm text-zinc-800">${esc(c.name)} <span class="text-[10px] font-mono text-slate-400">#${c.id}</span></span>
+            <div class="flex items-center gap-1">
+              <button onclick="openCategoryModal(${c.id})" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100">Edit</button>
+              <button onclick="deleteCategory(${c.id})" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50">Hapus</button>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `);
+      });
+
+      list.innerHTML = rows.join('');
     }
 
     async function handleCreateCategory(e) {
       e.preventDefault();
       const input = document.getElementById('new-category-name');
+      const parentVal = document.getElementById('new-category-parent').value;
       const name = input.value.trim();
+      const parent_id = parentVal ? Number(parentVal) : null;
       if (!name) return;
 
       if (state.mockMode) {
-        state.categories.push({ id: Date.now(), name });
+        state.categories.push({ id: Date.now(), name, type: state.catTab, parent_id });
         input.value = '';
         populateDropdowns();
         renderCategories();
-        return showToast(`Kategori "${name}" ditambahkan (Demo)`);
+        return showToast(`Kategori "${name}" (${state.catTab}) ditambahkan (Demo)`);
       }
 
       try {
-        await apiFetch('/categories', { method: 'POST', body: JSON.stringify({ name }) });
+        await apiFetch('/categories', {
+          method: 'POST',
+          body: JSON.stringify({ name, type: state.catTab, parent_id })
+        });
         input.value = '';
         showToast(`Kategori "${name}" ditambahkan`);
         await syncAllData();
@@ -1413,11 +1583,23 @@
       }
     }
 
+    function refreshEditCatParentOptions(selectedParentId = '') {
+      const id = Number(document.getElementById('cat-edit-id').value);
+      const type = document.getElementById('cat-edit-type').value;
+      const parents = state.categories.filter(c => c.type === type && !c.parent_id && c.id !== id);
+      const sel = document.getElementById('cat-edit-parent');
+      sel.innerHTML = `<option value="">(Kategori Utama)</option>` +
+        parents.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+      sel.value = selectedParentId ? String(selectedParentId) : '';
+    }
+
     function openCategoryModal(id) {
       const c = state.categories.find(x => x.id === id);
       if (!c) return;
       document.getElementById('cat-edit-id').value = c.id;
       document.getElementById('cat-edit-name').value = c.name;
+      document.getElementById('cat-edit-type').value = c.type;
+      refreshEditCatParentOptions(c.parent_id);
       const m = document.getElementById('category-modal');
       m.classList.remove('hidden'); m.classList.add('flex');
     }
@@ -1429,18 +1611,24 @@
       e.preventDefault();
       const id = Number(document.getElementById('cat-edit-id').value);
       const name = document.getElementById('cat-edit-name').value.trim();
+      const type = document.getElementById('cat-edit-type').value;
+      const parentVal = document.getElementById('cat-edit-parent').value;
+      const parent_id = parentVal ? Number(parentVal) : null;
       if (!name) return;
 
       if (state.mockMode) {
         const c = state.categories.find(x => x.id === id);
-        if (c) c.name = name;
+        if (c) Object.assign(c, { name, type, parent_id });
         closeCategoryModal();
         populateDropdowns();
         renderAll();
         return showToast('Kategori diperbarui (Demo)');
       }
       try {
-        await apiFetch(`/categories/${id}`, { method: 'PATCH', body: JSON.stringify({ name }) });
+        await apiFetch(`/categories/${id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ name, type, parent_id })
+        });
         closeCategoryModal();
         showToast('Kategori diperbarui');
         await syncAllData();
@@ -1479,6 +1667,7 @@
       document.getElementById('m-type-income').className = type === 'Income' ? 'py-2.5 rounded-xl text-xs font-semibold border transition bg-emerald-50 border-emerald-200 text-emerald-700' : base;
       document.getElementById('m-type-expense').className = type === 'Expense' ? 'py-2.5 rounded-xl text-xs font-semibold border transition bg-rose-50 border-rose-200 text-rose-700' : base;
       document.getElementById('m-type-refund').className = type === 'Refund' ? 'py-2.5 rounded-xl text-xs font-semibold border transition bg-sky-50 border-sky-200 text-sky-700' : base;
+      populateTxCategoryDropdown(type);
     }
     function openTxModal(editId = null) {
       document.getElementById('tx-form').reset();
@@ -1489,10 +1678,10 @@
         document.getElementById('tx-modal-title').textContent = 'Edit Transaksi';
         document.getElementById('tx-edit-id').value = tx.id;
         setModalType(tx.type);
+        populateTxCategoryDropdown(tx.type, tx.category_id ?? '');
         document.getElementById('tx-name').value = tx.name;
         document.getElementById('tx-amount').value = new Intl.NumberFormat('id-ID').format(Math.round(num(tx.amount)));
         document.getElementById('tx-wallet').value = tx.wallet_id;
-        document.getElementById('tx-category').value = tx.category_id ?? '';
         document.getElementById('tx-notes').value = tx.notes || '';
         state.modalRating = tx.rating || null;
       } else {
@@ -1632,7 +1821,7 @@
           const w = state.wallets.find(x => x.id === Number(editId));
           if (w) { w.name = name; w.balance = String(balance); }
         } else {
-          state.wallets.push({ id: Date.now(), name, balance: String(balance) });
+          state.wallets.push({ id: Date.now(), name, balance: String(balance), locked_saving_balance: '0.00', available_balance: String(balance) });
         }
         recomputeMockBalance();
         closeWalletModal();
@@ -1683,7 +1872,6 @@
         document.getElementById('saving-modal-title').textContent = 'Edit Tabungan';
         document.getElementById('saving-edit-id').value = s.id;
         document.getElementById('saving-name-input').value = s.name;
-        document.getElementById('saving-balance-input').value = new Intl.NumberFormat('id-ID').format(Math.round(num(s.balance)));
         document.getElementById('saving-target-input').value = s.target ? new Intl.NumberFormat('id-ID').format(Math.round(num(s.target))) : '';
         document.getElementById('saving-locked-input').checked = !!s.is_locked;
         document.getElementById('saving-notes-input').value = s.notes || '';
@@ -1691,7 +1879,6 @@
         document.getElementById('saving-modal-title').textContent = 'Tambah Pos Tabungan';
         document.getElementById('saving-edit-id').value = '';
         document.getElementById('saving-name-input').value = '';
-        document.getElementById('saving-balance-input').value = '';
         document.getElementById('saving-target-input').value = '';
         document.getElementById('saving-locked-input').checked = true;
         document.getElementById('saving-notes-input').value = '';
@@ -1709,7 +1896,6 @@
       const targetVal = parseCurrency(document.getElementById('saving-target-input').value);
       const payload = {
         name: document.getElementById('saving-name-input').value.trim(),
-        balance: parseCurrency(document.getElementById('saving-balance-input').value),
         target: targetVal > 0 ? targetVal : null,
         is_locked: document.getElementById('saving-locked-input').checked,
         notes: document.getElementById('saving-notes-input').value.trim() || null
@@ -1718,9 +1904,9 @@
       if (state.mockMode) {
         if (editId) {
           const s = state.savings.find(x => x.id === Number(editId));
-          if (s) Object.assign(s, payload, { balance: String(payload.balance), target: payload.target ? String(payload.target) : null });
+          if (s) Object.assign(s, payload, { target: payload.target ? String(payload.target) : null });
         } else {
-          state.savings.push({ id: Date.now(), ...payload, balance: String(payload.balance), target: payload.target ? String(payload.target) : null, created_at: new Date().toISOString() });
+          state.savings.push({ id: Date.now(), ...payload, balance: '0.00', target: payload.target ? String(payload.target) : null, allocations: [], created_at: new Date().toISOString() });
         }
         recomputeMockBalance();
         closeSavingModal();
@@ -1743,7 +1929,7 @@
       }
     }
     async function deleteSaving(id) {
-      if (!confirm('Hapus pos tabungan ini?')) return;
+      if (!confirm('Hapus pos tabungan ini? Dana yang terkunci akan kembali menjadi bebas pakai.')) return;
       if (state.mockMode) {
         state.savings = state.savings.filter(x => x.id !== id);
         recomputeMockBalance();
@@ -1769,7 +1955,7 @@
       const s = state.savings.find(x => x.id === savingId);
       if (!s) return;
       document.getElementById('alloc-saving-id').value = s.id;
-      document.getElementById('alloc-saving-name').textContent = `${s.name} (Saldo: ${formatIDR(s.balance)})`;
+      document.getElementById('alloc-saving-name').textContent = `${s.name} (Total: ${formatIDR(s.balance)})`;
       document.getElementById('alloc-amount').value = '';
       document.getElementById('alloc-notes').value = '';
       setAllocDir('deposit');
@@ -1793,18 +1979,25 @@
         const s = state.savings.find(x => x.id === savingId);
         const w = state.wallets.find(x => x.id === wallet_id);
         if (s && w) {
+          s.allocations = s.allocations || [];
+          let alloc = s.allocations.find(a => a.wallet_id === wallet_id);
           if (state.allocDir === 'deposit') {
-            if (num(w.balance) < amount) return showToast('Saldo wallet tidak cukup', 'error');
-            w.balance = String(num(w.balance) - amount);
-            s.balance = String(num(s.balance) + amount);
+            if (s.is_locked && num(w.available_balance) < amount) {
+              return showToast(`Dana bebas pakai di ${w.name} tidak cukup`, 'error');
+            }
+            if (!alloc) { alloc = { wallet_id, wallet_name: w.name, balance: '0' }; s.allocations.push(alloc); }
+            alloc.balance = String(num(alloc.balance) + amount);
           } else {
-            if (num(s.balance) < amount) return showToast('Saldo tabungan tidak cukup', 'error');
-            s.balance = String(num(s.balance) - amount);
-            w.balance = String(num(w.balance) + amount);
+            if (!alloc || num(alloc.balance) < amount) {
+              return showToast(`Saldo tabungan di ${w.name} tidak cukup`, 'error');
+            }
+            alloc.balance = String(num(alloc.balance) - amount);
+            if (num(alloc.balance) === 0) s.allocations = s.allocations.filter(a => a.wallet_id !== wallet_id);
           }
         }
         recomputeMockBalance();
         closeAllocateModal();
+        populateDropdowns();
         renderAll();
         return showToast('Alokasi berhasil (Demo)');
       }
@@ -1823,19 +2016,22 @@
     }
 
     // =========================================================================
-    // Transfer
+    // Transfer (with Admin Fee)
     // =========================================================================
     function updateTransferPreview() {
       const fromId = Number(document.getElementById('tf-from').value);
       const toId = Number(document.getElementById('tf-to').value);
       const amt = parseCurrency(document.getElementById('tf-amount').value);
+      const fee = parseCurrency(document.getElementById('tf-admin-fee').value);
+      const totalDeduct = amt + fee;
       const fromW = state.wallets.find(w => w.id === fromId);
       const toW = state.wallets.find(w => w.id === toId);
 
+      document.getElementById('prev-total-deduct').textContent = formatIDR(totalDeduct);
       document.getElementById('prev-from-label').textContent = fromW ? `${fromW.name} (Asal)` : 'Asal';
       document.getElementById('prev-to-label').textContent = toW ? `${toW.name} (Tujuan)` : 'Tujuan';
       document.getElementById('prev-from-before').textContent = formatIDR(fromW ? fromW.balance : 0);
-      document.getElementById('prev-from-after').textContent = formatIDR((fromW ? num(fromW.balance) : 0) - amt);
+      document.getElementById('prev-from-after').textContent = formatIDR((fromW ? num(fromW.balance) : 0) - totalDeduct);
       document.getElementById('prev-to-before').textContent = formatIDR(toW ? toW.balance : 0);
       document.getElementById('prev-to-after').textContent = formatIDR((toW ? num(toW.balance) : 0) + amt);
     }
@@ -1845,6 +2041,7 @@
       const from_wallet_id = Number(document.getElementById('tf-from').value);
       const to_wallet_id = Number(document.getElementById('tf-to').value);
       const amount = parseCurrency(document.getElementById('tf-amount').value);
+      const admin_fee = parseCurrency(document.getElementById('tf-admin-fee').value);
       const notes = document.getElementById('tf-notes').value.trim() || null;
 
       if (!from_wallet_id || !to_wallet_id) return showToast('Pilih wallet asal dan tujuan', 'error');
@@ -1858,15 +2055,25 @@
         const fw = state.wallets.find(w => w.id === from_wallet_id);
         const tw = state.wallets.find(w => w.id === to_wallet_id);
         if (fw && tw) {
-          fw.balance = String(num(fw.balance) - amount);
+          const totalDeduct = amount + admin_fee;
+          if (num(fw.balance) < totalDeduct) {
+            btn.disabled = false;
+            return showToast(`Saldo ${fw.name} tidak cukup`, 'error');
+          }
+          fw.balance = String(num(fw.balance) - totalDeduct);
           tw.balance = String(num(tw.balance) + amount);
+          const now = new Date().toISOString();
+          if (admin_fee > 0) {
+            state.transactions.unshift({ id: Date.now() + 2, wallet_id: from_wallet_id, category_id: null, type: 'Expense', amount: String(admin_fee), name: `Biaya Admin Transfer ke ${tw.name}`, notes, rating: null, created_at: now });
+          }
           state.transactions.unshift(
-            { id: Date.now() + 1, wallet_id: to_wallet_id, category_id: null, type: 'Transfer In', amount: String(amount), name: `Transfer dari ${fw.name}`, notes, rating: null, created_at: new Date().toISOString() },
-            { id: Date.now(), wallet_id: from_wallet_id, category_id: null, type: 'Transfer Out', amount: String(amount), name: `Transfer ke ${tw.name}`, notes, rating: null, created_at: new Date().toISOString() }
+            { id: Date.now() + 1, wallet_id: to_wallet_id, category_id: null, type: 'Transfer In', amount: String(amount), name: `Transfer dari ${fw.name}`, notes, rating: null, created_at: now },
+            { id: Date.now(), wallet_id: from_wallet_id, category_id: null, type: 'Transfer Out', amount: String(amount), name: `Transfer ke ${tw.name}`, notes, rating: null, created_at: now }
           );
         }
         recomputeMockBalance();
         document.getElementById('tf-amount').value = '';
+        document.getElementById('tf-admin-fee').value = '';
         document.getElementById('tf-notes').value = '';
         btn.disabled = false;
         renderAll();
@@ -1876,11 +2083,12 @@
       try {
         await apiFetch('/transfer', {
           method: 'POST',
-          body: JSON.stringify({ from_wallet_id, to_wallet_id, amount, notes })
+          body: JSON.stringify({ from_wallet_id, to_wallet_id, amount, admin_fee, notes })
         });
         document.getElementById('tf-amount').value = '';
+        document.getElementById('tf-admin-fee').value = '';
         document.getElementById('tf-notes').value = '';
-        showToast(`Berhasil transfer ${formatIDR(amount)}`);
+        showToast(admin_fee > 0 ? `Transfer ${formatIDR(amount)} + admin ${formatIDR(admin_fee)} berhasil` : `Berhasil transfer ${formatIDR(amount)}`);
         await syncAllData();
       } catch (err) {
         showToast(`Transfer gagal: ${err.message}`, 'error');
@@ -1943,7 +2151,7 @@
           mode: state.aiMode,
           model_used: state.aiMode === 'daily' ? 'gemini-3.5-flash-lite' : 'gemini-3.8-flash',
           prompt: question || `Audit standar (${state.aiMode})`,
-          response: `(Demo) Uang bebas pakai saat ini ${formatIDR(state.balance.free_to_spend)} dari total ${formatIDR(state.balance.total)}. Tabungan terkunci sebesar ${formatIDR(state.balance.locked_total)}.`,
+          response: `(Demo) Uang bebas pakai saat ini ${formatIDR(state.balance.free_to_spend)} dari total fisik ${formatIDR(state.balance.total)}. Tabungan terkunci sebesar ${formatIDR(state.balance.locked_total)}.`,
           created_at: new Date().toISOString()
         });
         document.getElementById('ai-question').value = '';
@@ -1975,13 +2183,13 @@
     function exportCSV() {
       const header = ['ID', 'Nama', 'Tipe', 'Wallet', 'Kategori', 'Nominal', 'Rating', 'Catatan', 'Tanggal'];
       const csv = [header.join(','), ...state.transactions.map(t =>
-        [t.id, `"${String(t.name).replace(/"/g, '""')}"`, t.type, `"${walletName(t.wallet_id)}"`, `"${categoryName(t.category_id)}"`, t.amount, t.rating ?? '', `"${String(t.notes || '').replace(/"/g, '""')}"`, t.created_at].join(',')
+        [t.id, `"${String(t.name).replace(/"/g, '""')}"`, t.type, `"${walletName(t.wallet_id)}"`, `"${categoryFullName(t.category_id)}"`, t.amount, t.rating ?? '', `"${String(t.notes || '').replace(/"/g, '""')}"`, t.created_at].join(',')
       )].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `titania-cashflow-v0.2.0.csv`;
+      a.download = `titania-cashflow-v0.2.1.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('CSV berhasil diunduh');
@@ -2015,6 +2223,7 @@
     // =========================================================================
     (function init() {
       updateSwaggerLinks();
+      setCatTab('Expense');
       navigate('dashboard');
       syncAllData();
     })();

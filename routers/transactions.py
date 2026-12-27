@@ -44,6 +44,11 @@ async def add_transaction(payload: TransactionCreate, db: AsyncSession = Depends
         category = await db.get(Category, payload.category_id)
         if not category:
             raise HTTPException(status_code=404, detail="Category not found")
+        if category.type.value != payload.type.value:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Category type ({category.type.value}) does not match transaction type ({payload.type.value})",
+            )
 
     _apply_balance_effect(wallet, payload.type, payload.amount)
 
@@ -79,6 +84,17 @@ async def update_transaction(
     if new_type in (TransactionType.TRANSFER_IN, TransactionType.TRANSFER_OUT):
         raise HTTPException(status_code=400, detail="Cannot change type to transfer")
 
+    if payload.category_id is not None:
+        cat = await db.get(Category, payload.category_id)
+        if not cat:
+            raise HTTPException(status_code=404, detail="Category not found")
+        if cat.type.value != new_type.value:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Category type ({cat.type.value}) does not match transaction type ({new_type.value})",
+            )
+        tx.category_id = payload.category_id
+
     old_wallet = await db.get(Wallet, tx.wallet_id)
     if old_wallet:
         _revert_balance_effect(old_wallet, tx.type, tx.amount)
@@ -87,12 +103,6 @@ async def update_transaction(
     new_wallet = await db.get(Wallet, new_wallet_id)
     if not new_wallet:
         raise HTTPException(status_code=404, detail="Target wallet not found")
-
-    if payload.category_id is not None:
-        cat = await db.get(Category, payload.category_id)
-        if not cat:
-            raise HTTPException(status_code=404, detail="Category not found")
-        tx.category_id = payload.category_id
 
     new_amount = payload.amount if payload.amount is not None else tx.amount
     _apply_balance_effect(new_wallet, new_type, new_amount)
@@ -137,7 +147,14 @@ async def transfer_balance(payload: TransferCreate, db: AsyncSession = Depends(g
     if not src or not dst:
         raise HTTPException(status_code=404, detail="One or both wallets not found")
 
-    src.balance -= payload.amount
+    total_deduct = payload.amount + payload.admin_fee
+    if src.balance < total_deduct:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Saldo {src.name} tidak cukup (butuh {total_deduct}, tersedia {src.balance})",
+        )
+
+    src.balance -= total_deduct
     dst.balance += payload.amount
 
     tx_out = Transaction(
@@ -156,11 +173,24 @@ async def transfer_balance(payload: TransferCreate, db: AsyncSession = Depends(g
         name=f"Transfer from {src.name}",
         notes=payload.notes,
     )
-    db.add_all([tx_out, tx_in])
+    created_txs = [tx_out, tx_in]
+
+    if payload.admin_fee > 0:
+        tx_fee = Transaction(
+            wallet_id=src.id,
+            category_id=None,
+            type=TransactionType.EXPENSE,
+            amount=payload.admin_fee,
+            name=f"Biaya Admin Transfer ke {dst.name}",
+            notes=payload.notes,
+        )
+        created_txs.append(tx_fee)
+
+    db.add_all(created_txs)
     await db.commit()
-    await db.refresh(tx_out)
-    await db.refresh(tx_in)
-    return [tx_out, tx_in]
+    for t in created_txs:
+        await db.refresh(t)
+    return created_txs
 
 
 @router.get("/history", response_model=list[TransactionRes])

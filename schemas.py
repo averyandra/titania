@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Optional
 from pydantic import BaseModel, ConfigDict, Field
-from models import TransactionType
+from models import CategoryType, TransactionType
 
 
 # --- Wallet ---
@@ -19,14 +19,21 @@ class WalletUpdate(BaseModel):
 class WalletRes(BaseModel):
     id: int
     name: str
-    balance: Decimal
+    balance: Decimal                      # Total fisik di wallet (misal GoPay 100k)
+    locked_saving_balance: Decimal = Decimal("0.00")  # Total yang dikunci di tabungan (20k)
+    available_balance: Decimal = Decimal("0.00")      # Dana bebas pakai di wallet (80k)
     model_config = ConfigDict(from_attributes=True)
 
 
-# --- Saving (Multi-Tabungan) ---
+# --- Saving (Multi-Tabungan per Wallet) ---
+class SavingAllocationRes(BaseModel):
+    wallet_id: int
+    wallet_name: str
+    balance: Decimal
+
+
 class SavingCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=50)
-    balance: Decimal = Field(default=Decimal("0.00"), ge=0)
     target: Optional[Decimal] = Field(default=None, gt=0)
     is_locked: bool = True
     notes: Optional[str] = None
@@ -34,7 +41,6 @@ class SavingCreate(BaseModel):
 
 class SavingUpdate(BaseModel):
     name: Optional[str] = Field(default=None, min_length=1, max_length=50)
-    balance: Optional[Decimal] = Field(default=None, ge=0)
     target: Optional[Decimal] = Field(default=None, gt=0)
     is_locked: Optional[bool] = None
     notes: Optional[str] = None
@@ -50,21 +56,21 @@ class SavingAllocate(BaseModel):
 class SavingRes(BaseModel):
     id: int
     name: str
-    balance: Decimal
+    balance: Decimal                      # Total akumulasi dari semua wallet
     target: Optional[Decimal]
     is_locked: bool
     notes: Optional[str]
     created_at: datetime
+    allocations: list[SavingAllocationRes] = []  # Detail: ada di wallet mana saja
     model_config = ConfigDict(from_attributes=True)
 
 
 # --- Balance / Networth ---
 class BalanceRes(BaseModel):
-    total: Decimal              # Total wallet + semua tabungan
-    wallet_total: Decimal       # Total uang di wallet (Cash, GoPay, dll.)
+    total: Decimal              # Total uang fisik seluruh wallet
     saving_total: Decimal       # Total seluruh tabungan
-    locked_total: Decimal       # Total tabungan terkunci (Kost, Skincare, dll.)
-    free_to_spend: Decimal      # Networth / uang yang bisa dipakai dengan bebas
+    locked_total: Decimal       # Total tabungan terkunci (is_locked=True)
+    free_to_spend: Decimal      # Total uang bebas pakai (total - locked_total)
     wallets: list[WalletRes]
     savings: list[SavingRes]
 
@@ -72,15 +78,21 @@ class BalanceRes(BaseModel):
 # --- Category ---
 class CategoryCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=50)
+    type: CategoryType
+    parent_id: Optional[int] = None
 
 
 class CategoryUpdate(BaseModel):
-    name: str = Field(..., min_length=1, max_length=50)
+    name: Optional[str] = Field(default=None, min_length=1, max_length=50)
+    type: Optional[CategoryType] = None
+    parent_id: Optional[int] = None
 
 
 class CategoryRes(BaseModel):
     id: int
     name: str
+    type: CategoryType
+    parent_id: Optional[int]
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -109,6 +121,7 @@ class TransferCreate(BaseModel):
     from_wallet_id: int
     to_wallet_id: int
     amount: Decimal = Field(..., gt=0)
+    admin_fee: Decimal = Field(default=Decimal("0.00"), ge=0)
     notes: Optional[str] = None
 
 

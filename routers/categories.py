@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from typing import Optional
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from database import get_db
-from models import Category, Transaction
+from models import Category, CategoryType, Transaction
 from schemas import CategoryCreate, CategoryRes, CategoryUpdate
 
 router = APIRouter(prefix="/categories", tags=["Categories"])
@@ -11,11 +12,26 @@ router = APIRouter(prefix="/categories", tags=["Categories"])
 
 @router.post("", response_model=CategoryRes, status_code=status.HTTP_201_CREATED)
 async def create_category(payload: CategoryCreate, db: AsyncSession = Depends(get_db)):
-    exists = await db.execute(select(Category).where(Category.name == payload.name))
+    if payload.parent_id is not None:
+        parent = await db.get(Category, payload.parent_id)
+        if not parent:
+            raise HTTPException(status_code=404, detail="Parent category not found")
+        if parent.type != payload.type:
+            raise HTTPException(
+                status_code=400, detail="Sub-category type must match parent category type"
+            )
+
+    exists = await db.execute(
+        select(Category).where(
+            Category.name == payload.name,
+            Category.type == payload.type,
+            Category.parent_id == payload.parent_id,
+        )
+    )
     if exists.scalars().first():
         raise HTTPException(status_code=400, detail="Category already exists")
 
-    category = Category(name=payload.name)
+    category = Category(name=payload.name, type=payload.type, parent_id=payload.parent_id)
     db.add(category)
     await db.commit()
     await db.refresh(category)
@@ -23,8 +39,17 @@ async def create_category(payload: CategoryCreate, db: AsyncSession = Depends(ge
 
 
 @router.get("", response_model=list[CategoryRes])
-async def get_categories(db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Category).order_by(Category.name))
+async def get_categories(
+    cat_type: Optional[CategoryType] = Query(default=None, alias="type"),
+    parent_id: Optional[int] = Query(default=None),
+    db: AsyncSession = Depends(get_db),
+):
+    stmt = select(Category).order_by(Category.type, Category.parent_id, Category.name)
+    if cat_type is not None:
+        stmt = stmt.where(Category.type == cat_type)
+    if parent_id is not None:
+        stmt = stmt.where(Category.parent_id == parent_id)
+    result = await db.execute(stmt)
     return result.scalars().all()
 
 
@@ -36,11 +61,23 @@ async def update_category(
     if not category:
         raise HTTPException(status_code=404, detail="Category not found")
 
-    if payload.name != category.name:
-        exists = await db.execute(select(Category).where(Category.name == payload.name))
-        if exists.scalars().first():
-            raise HTTPException(status_code=400, detail="Category name already exists")
+    if payload.parent_id is not None:
+        if payload.parent_id == category_id:
+            raise HTTPException(status_code=400, detail="Category cannot be its own parent")
+        parent = await db.get(Category, payload.parent_id)
+        if not parent:
+            raise HTTPException(status_code=404, detail="Parent category not found")
+        target_type = payload.type or category.type
+        if parent.type != target_type:
+            raise HTTPException(
+                status_code=400, detail="Sub-category type must match parent category type"
+            )
+        category.parent_id = payload.parent_id
+
+    if payload.name is not None:
         category.name = payload.name
+    if payload.type is not None:
+        category.type = payload.type
 
     await db.commit()
     await db.refresh(category)
