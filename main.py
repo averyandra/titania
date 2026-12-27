@@ -1,0 +1,41 @@
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from config import settings
+from database import Base, engine
+import models  # noqa: F401 - memastikan semua tabel terdaftar di Base.metadata
+from routers import categories, transactions, wallets
+from schemas import RootRes
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    yield
+    await engine.dispose()
+
+
+app = FastAPI(
+    title="Titania API",
+    version=settings.app_version,
+    debug=settings.debug,
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://titania.eve", "https://api.titania.web.id"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(wallets.router)
+app.include_router(categories.router)
+app.include_router(transactions.router)
+
+
+@app.get("/", response_model=RootRes, tags=["Health"])
+async def root():
+    return {"msg": f"Titania API running. Docs: /docs"}
