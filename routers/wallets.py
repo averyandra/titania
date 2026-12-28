@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from database import get_db
-from models import Saving, SavingAllocation, Transaction, Wallet
+from models import Debt, DebtStatus, DebtType, Saving, SavingAllocation, Transaction, Wallet
 from schemas import BalanceRes, SavingAllocationRes, SavingRes, WalletCreate, WalletRes, WalletUpdate
 
 router = APIRouter(tags=["Wallets & Balance"])
@@ -132,17 +132,31 @@ async def delete_wallet(wallet_id: int, db: AsyncSession = Depends(get_db)):
 @router.get("/balance", response_model=BalanceRes)
 async def get_total_balance(db: AsyncSession = Depends(get_db)):
     wallet_res, saving_res = await _build_wallet_responses(db)
+    pending_list = (
+        await db.execute(select(Debt).where(Debt.status == DebtStatus.PENDING))
+    ).scalars().all()
 
     total = sum((w.balance for w in wallet_res), Decimal("0.00"))
     saving_total = sum((s.balance for s in saving_res), Decimal("0.00"))
     locked_total = sum((s.balance for s in saving_res if s.is_locked), Decimal("0.00"))
     free_to_spend = total - locked_total
 
+    pending_receivables = sum(
+        (d.amount for d in pending_list if d.type == DebtType.RECEIVABLE),
+        Decimal("0.00"),
+    )
+    pending_debts = sum(
+        (d.amount for d in pending_list if d.type == DebtType.DEBT),
+        Decimal("0.00"),
+    )
+
     return BalanceRes(
         total=total,
         saving_total=saving_total,
         locked_total=locked_total,
         free_to_spend=free_to_spend,
+        pending_receivables=pending_receivables,
+        pending_debts=pending_debts,
         wallets=wallet_res,
         savings=saving_res,
     )

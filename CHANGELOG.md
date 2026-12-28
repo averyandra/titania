@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+### Added
+- Dynamic `contacts` table and router for tracking people involved in receivables and debts.
+- Unified `debts` table and router supporting both `Debt` (hutang) and `Receivable` (piutang / titip barang / talangan) with `category_id`, `item_name`, and `notes`.
+- Settlement flow (`POST /debts/{id}/settle`) supporting different target wallets and automatic calculation/handling of overpayment or underpayment (`difference = paid_amount - amount`).
+- `pending_receivables` and `pending_debts` summary fields in `GET /balance` and `GET /summary`.
+
+### Changed
+- Bumped `app_version` to `0.3.0` in `config.py`.
+
 ## [0.2.2] - 2026-12-28
 ### Fixed
 - Fixed `AttributeError` in `POST /ai/audit` by aggregating saving balances from `SavingAllocation` instead of the removed `Saving.balance` column.

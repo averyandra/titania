@@ -2,8 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Optional
 from pydantic import BaseModel, ConfigDict, Field
-from models import CategoryType, TransactionType
-
+from models import CategoryType, DebtStatus, DebtType, TransactionType
 
 # --- Wallet ---
 class WalletCreate(BaseModel):
@@ -71,6 +70,8 @@ class BalanceRes(BaseModel):
     saving_total: Decimal       # Total seluruh tabungan
     locked_total: Decimal       # Total tabungan terkunci (is_locked=True)
     free_to_spend: Decimal      # Total uang bebas pakai (total - locked_total)
+    pending_receivables: Decimal = Decimal("0.00")
+    pending_debts: Decimal = Decimal("0.00")
     wallets: list[WalletRes]
     savings: list[SavingRes]
 
@@ -147,6 +148,7 @@ class CategoryBreakdown(BaseModel):
     percentage: float
 
 
+# --- Summary / Analytics ---
 class SummaryRes(BaseModel):
     days: int
     total_income: Decimal
@@ -161,6 +163,8 @@ class SummaryRes(BaseModel):
     median_income: Decimal
     max_expense: Decimal
     min_expense: Decimal
+    pending_receivables: Decimal = Decimal("0.00")
+    pending_debts: Decimal = Decimal("0.00")
     by_category: list[CategoryBreakdown]
 
 
@@ -177,6 +181,66 @@ class AiAuditRes(BaseModel):
     prompt: Optional[str]
     response: str
     created_at: datetime
+    model_config = ConfigDict(from_attributes=True)
+
+# --- Contact ---
+class ContactCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=80)
+    notes: Optional[str] = None
+
+
+class ContactUpdate(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=1, max_length=80)
+    notes: Optional[str] = None
+
+
+class ContactRes(BaseModel):
+    id: int
+    name: str
+    notes: Optional[str]
+    created_at: datetime
+    model_config = ConfigDict(from_attributes=True)
+
+
+# --- Debt / Receivable (Titip Barang & Multi Hutang/Piutang) ---
+class DebtCreate(BaseModel):
+    contact_id: int
+    category_id: Optional[int] = None
+    source_wallet_id: int
+    type: DebtType
+    item_name: str = Field(..., min_length=1, max_length=100)
+    amount: Decimal = Field(..., gt=0)
+    notes: Optional[str] = None
+
+
+class DebtUpdate(BaseModel):
+    contact_id: Optional[int] = None
+    category_id: Optional[int] = None
+    item_name: Optional[str] = Field(default=None, min_length=1, max_length=100)
+    notes: Optional[str] = None
+
+
+class DebtSettle(BaseModel):
+    target_wallet_id: int
+    paid_amount: Decimal = Field(..., gt=0)
+    notes: Optional[str] = None
+
+
+class DebtRes(BaseModel):
+    id: int
+    contact_id: int
+    category_id: Optional[int]
+    type: DebtType
+    item_name: str
+    amount: Decimal
+    source_wallet_id: int
+    paid_amount: Optional[Decimal]
+    target_wallet_id: Optional[int]
+    difference: Optional[Decimal]
+    status: DebtStatus
+    notes: Optional[str]
+    created_at: datetime
+    settled_at: Optional[datetime]
     model_config = ConfigDict(from_attributes=True)
 
 

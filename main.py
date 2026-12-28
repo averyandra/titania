@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from config import settings
 from database import Base, engine
 import models  # noqa: F401
-from routers import ai, categories, savings, summary, transactions, wallets
+from routers import ai, categories, contacts, debts, savings, summary, transactions, wallets
 from schemas import RootRes
 
 
@@ -36,6 +36,8 @@ app.include_router(wallets.router)
 app.include_router(savings.router)
 app.include_router(categories.router)
 app.include_router(transactions.router)
+app.include_router(contacts.router)
+app.include_router(debts.router)
 app.include_router(summary.router)
 app.include_router(ai.router)
 

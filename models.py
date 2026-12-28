@@ -109,3 +109,58 @@ class AiAuditLog(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+class DebtType(StrEnum):
+    DEBT = "Debt"              # Hutang (kewajiban kita ke orang lain)
+    RECEIVABLE = "Receivable"  # Piutang / Titip barang / Talangan
+
+
+class DebtStatus(StrEnum):
+    PENDING = "Pending"
+    PAID = "Paid"
+
+
+class Contact(Base):
+    __tablename__ = "contacts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(80), unique=True, index=True)
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class Debt(Base):
+    __tablename__ = "debts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    contact_id: Mapped[int] = mapped_column(ForeignKey("contacts.id"), index=True)
+    category_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("categories.id", ondelete="SET NULL"), nullable=True
+    )
+    type: Mapped[DebtType] = mapped_column(Enum(DebtType), index=True)
+    item_name: Mapped[str] = mapped_column(String(100))
+
+    # Nominal awal & wallet asal (saat menalangi / menerima pinjaman)
+    amount: Mapped[Decimal] = mapped_column(Numeric(15, 2))
+    source_wallet_id: Mapped[int] = mapped_column(ForeignKey("wallets.id"))
+
+    # Data saat dilunasi (diisi ketika status -> Paid)
+    paid_amount: Mapped[Optional[Decimal]] = mapped_column(Numeric(15, 2), nullable=True)
+    target_wallet_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("wallets.id"), nullable=True
+    )
+    # paid_amount - amount (+lebih / -kurang)
+    difference: Mapped[Optional[Decimal]] = mapped_column(Numeric(15, 2), nullable=True)
+
+    status: Mapped[DebtStatus] = mapped_column(
+        Enum(DebtStatus), default=DebtStatus.PENDING, index=True
+    )
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    settled_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )

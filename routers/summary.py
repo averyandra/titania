@@ -6,8 +6,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from database import get_db
-from models import Category, Transaction, TransactionType
+from models import Category, Debt, DebtStatus, DebtType, Transaction, TransactionType
 from schemas import CategoryBreakdown, SummaryRes
+
+from typing import Optional
+
 
 router = APIRouter(prefix="/summary", tags=["Summary & Analytics"])
 
@@ -74,6 +77,18 @@ async def get_summary(
                 percentage=round(pct, 2),
             )
         )
+    
+    pending_list = (
+        await db.execute(select(Debt).where(Debt.status == DebtStatus.PENDING))
+    ).scalars().all()
+    pending_receivables = sum(
+        (d.amount for d in pending_list if d.type == DebtType.RECEIVABLE),
+        Decimal("0.00"),
+    )
+    pending_debts = sum(
+        (d.amount for d in pending_list if d.type == DebtType.DEBT),
+        Decimal("0.00"),
+    )
 
     return SummaryRes(
         days=days,
@@ -90,4 +105,6 @@ async def get_summary(
         max_expense=max_expense,
         min_expense=min_expense,
         by_category=by_category,
+        pending_receivables=pending_receivables,
+        pending_debts=pending_debts
     )

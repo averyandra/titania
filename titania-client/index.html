@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Titania Cashflow v0.2.1</title>
+  <title>Titania Cashflow v0.3.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,7 +35,21 @@
 <body class="bg-slate-50 text-zinc-900 antialiased min-h-screen flex flex-col">
 
   <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-20 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full px-2 sm:px-0 pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-20 right-4 z-[80] flex flex-col gap-2 max-w-sm w-full px-2 sm:px-0 pointer-events-none"></div>
+
+  <!-- Custom Confirm Modal (no native confirm/alert) -->
+  <div id="confirm-modal" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm p-5 space-y-4">
+      <div>
+        <h3 class="font-bold text-zinc-900 text-sm">Konfirmasi</h3>
+        <p id="confirm-message" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+        <button id="confirm-ok" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
 
   <div class="flex flex-1 min-h-screen">
 
@@ -50,7 +64,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="font-bold text-zinc-900 tracking-tight truncate">Titania</span>
-            <span id="sidebar-version" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">v0.2.1</span>
+            <span id="sidebar-version" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">v0.3.0</span>
           </div>
           <p class="text-[11px] text-slate-400 truncate">Personal Cashflow</p>
         </div>
@@ -65,6 +79,11 @@
         <button onclick="navigate('savings')" data-nav="savings" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 hover:text-zinc-900 transition">
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           Tabungan
+        </button>
+        <button onclick="navigate('debts')" data-nav="debts" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 hover:text-zinc-900 transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" /></svg>
+          <span class="truncate">Hutang &amp; Piutang</span>
+          <span id="sidebar-pending-badge" class="hidden ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 tabular-nums">0</span>
         </button>
         <button onclick="navigate('transactions')" data-nav="transactions" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 hover:text-zinc-900 transition">
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg>
@@ -116,7 +135,7 @@
             </div>
             <div class="min-w-0">
               <p class="font-bold text-sm text-zinc-900 lg:hidden truncate">Titania Cashflow</p>
-              <p class="hidden lg:block text-xs font-medium text-slate-500">Titania API <span id="header-version">v0.2.1</span> &middot; Personal Finance</p>
+              <p class="hidden lg:block text-xs font-medium text-slate-500">Titania API <span id="header-version">v0.3.0</span> &middot; Personal Finance</p>
             </div>
           </div>
 
@@ -132,7 +151,7 @@
               <span id="status-text" class="hidden sm:inline">Cek API</span>
             </button>
 
-            <button onclick="openSettingsModal()" class="p-2 rounded-xl text-slate-500 hover:text-zinc-900 hover:bg-slate-100 border border-transparent hover:border-slate-200 transition" title="Pengaturan API & Mode Demo">
+            <button onclick="openSettingsModal()" class="p-2 rounded-xl text-slate-500 hover:text-zinc-900 hover:bg-slate-100 border border-transparent hover:border-slate-200 transition" title="Pengaturan API &amp; Mode Demo">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
             </button>
           </div>
@@ -192,6 +211,31 @@
             </div>
           </div>
 
+          <!-- v0.3.0 Pending Debts & Receivables Compact Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="navigate('debts'); setDebtFilterQuick('Receivable','Pending');" class="text-left bg-white hover:bg-sky-50/40 rounded-2xl border border-slate-200/80 px-4 py-3.5 shadow-sm flex items-center justify-between gap-3 transition">
+              <div class="min-w-0">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-700">Piutang / Talangan Belum Lunas</p>
+                <p id="kpi-pending-receivables" class="text-lg font-bold text-zinc-900 tabular-nums mt-0.5">Rp 0</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Dana masih di orang lain (Pending Receivable)</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" /></svg>
+              </div>
+            </button>
+
+            <button onclick="navigate('debts'); setDebtFilterQuick('Debt','Pending');" class="text-left bg-white hover:bg-rose-50/40 rounded-2xl border border-slate-200/80 px-4 py-3.5 shadow-sm flex items-center justify-between gap-3 transition">
+              <div class="min-w-0">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-rose-700">Hutang Belum Lunas</p>
+                <p id="kpi-pending-debts" class="text-lg font-bold text-zinc-900 tabular-nums mt-0.5">Rp 0</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Kewajiban ke orang lain (Pending Debt)</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 4.5l-15 15m0 0h11.25m-11.25 0V8.25" /></svg>
+              </div>
+            </button>
+          </div>
+
           <!-- Summary Statistics Strip -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="bg-white rounded-xl border border-slate-200/80 px-4 py-3">
@@ -212,7 +256,7 @@
             </div>
           </div>
 
-          <!-- Dynamic Wallets Grid (Total vs Available vs Locked) -->
+          <!-- Dynamic Wallets Grid -->
           <div>
             <div class="flex items-center justify-between mb-3">
               <h2 class="text-sm font-semibold text-zinc-900">Daftar Wallet</h2>
@@ -259,7 +303,7 @@
           </div>
         </section>
 
-        <!-- VIEW 2: SAVINGS (MULTI-TABUNGAN PER WALLET) -->
+        <!-- VIEW 2: SAVINGS -->
         <section id="view-savings" class="hidden space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -289,7 +333,98 @@
           <div id="savings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- VIEW 3: TRANSAKSI -->
+        <!-- VIEW 3: HUTANG & PIUTANG + KONTAK (NEW v0.3.0) -->
+        <section id="view-debts" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Hutang, Piutang &amp; Kontak</h1>
+              <p class="text-sm text-slate-500 mt-0.5">Catat titip barang/talangan, hutang, piutang, pelunasan beda wallet &amp; daftar kontak.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openContactModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                + Kontak
+              </button>
+              <button onclick="openDebtModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-sm transition">
+                + Catat Hutang/Piutang
+              </button>
+            </div>
+          </div>
+
+          <!-- Sub-tabs: Daftar Hutang/Piutang vs Kontak -->
+          <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl max-w-md">
+            <button onclick="setDebtsTab('list')" id="debts-tab-list" class="py-2 rounded-lg text-xs font-semibold transition">Daftar Hutang / Piutang</button>
+            <button onclick="setDebtsTab('contacts')" id="debts-tab-contacts" class="py-2 rounded-lg text-xs font-semibold transition">Kontak (<span id="contacts-count-badge">0</span>)</button>
+          </div>
+
+          <!-- Sub-view A: Debts List -->
+          <div id="debts-panel-list" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-slate-500">Piutang / Talangan Pending</p>
+                  <p id="debt-kpi-receivables" class="text-xl font-bold text-sky-600 tabular-nums mt-1">Rp 0</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">Receivable</span>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-slate-500">Hutang Pending</p>
+                  <p id="debt-kpi-debts" class="text-xl font-bold text-rose-600 tabular-nums mt-1">Rp 0</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">Debt</span>
+              </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <select id="debt-filter-type" onchange="fetchDebtsFromApi()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium text-slate-700 outline-none">
+                <option value="">Semua Tipe</option>
+                <option value="Receivable">Receivable (Piutang / Talangan)</option>
+                <option value="Debt">Debt (Hutang)</option>
+              </select>
+              <select id="debt-filter-status" onchange="fetchDebtsFromApi()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium text-slate-700 outline-none">
+                <option value="">Semua Status</option>
+                <option value="Pending">Pending (Belum Lunas)</option>
+                <option value="Paid">Paid (Lunas)</option>
+              </select>
+              <select id="debt-filter-contact" onchange="fetchDebtsFromApi()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium text-slate-700 outline-none">
+                <option value="">Semua Kontak</option>
+              </select>
+              <select id="debt-filter-category" onchange="fetchDebtsFromApi()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium text-slate-700 outline-none">
+                <option value="">Semua Kategori</option>
+              </select>
+            </div>
+
+            <!-- Debts Cards/Grid -->
+            <div id="debts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <!-- Sub-view B: Contacts CRUD -->
+          <div id="debts-panel-contacts" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-3 px-4">Kontak</th>
+                      <th class="py-3 px-4">Piutang Pending</th>
+                      <th class="py-3 px-4">Hutang Pending</th>
+                      <th class="py-3 px-4 hidden sm:table-cell">Dibuat</th>
+                      <th class="py-3 px-4 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="contacts-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+              </div>
+              <div id="contacts-empty" class="hidden py-12 text-center text-slate-400">
+                <p class="text-sm font-medium text-slate-600">Belum ada kontak</p>
+                <p class="text-xs mt-1">Klik "+ Kontak" untuk menambahkan daftar orang.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: TRANSAKSI -->
         <section id="view-transactions" class="hidden space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -352,7 +487,7 @@
           </div>
         </section>
 
-        <!-- VIEW 4: TRANSFER (WITH ADMIN FEE) -->
+        <!-- VIEW 5: TRANSFER -->
         <section id="view-transfer" class="hidden space-y-5 max-w-2xl">
           <div>
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Transfer Antar Wallet</h1>
@@ -420,14 +555,13 @@
           </div>
         </section>
 
-        <!-- VIEW 5: KATEGORI (SPLIT BY TYPE + SUB-CATEGORY) -->
+        <!-- VIEW 6: KATEGORI -->
         <section id="view-categories" class="hidden space-y-5 max-w-3xl">
           <div>
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Kategori &amp; Sub-Kategori</h1>
             <p class="text-sm text-slate-500 mt-0.5">Dipisah berdasarkan tipe (<code class="font-mono text-xs">Income</code>, <code class="font-mono text-xs">Expense</code>, <code class="font-mono text-xs">Refund</code>) dengan dukungan <code class="font-mono text-xs">parent_id</code>.</p>
           </div>
 
-          <!-- Tabs by CategoryType -->
           <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1 rounded-xl">
             <button onclick="setCatTab('Expense')" id="cat-tab-Expense" class="py-2 rounded-lg text-xs font-semibold transition">Expense</button>
             <button onclick="setCatTab('Income')" id="cat-tab-Income" class="py-2 rounded-lg text-xs font-semibold transition">Income</button>
@@ -449,7 +583,7 @@
           </div>
         </section>
 
-        <!-- VIEW 6: AI AUDIT -->
+        <!-- VIEW 7: AI AUDIT -->
         <section id="view-ai" class="hidden space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -493,25 +627,29 @@
     </div>
   </div>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Mobile Bottom Navigation (6 compact icons) -->
   <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200/90 z-30 flex items-center justify-around h-16 px-1">
-    <button onclick="navigate('dashboard')" data-bnav="dashboard" class="bnav-item flex flex-col items-center justify-center gap-1 flex-1 py-1 text-slate-500">
+    <button onclick="navigate('dashboard')" data-bnav="dashboard" class="bnav-item flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-slate-500">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" /></svg>
-      <span class="text-[10px] font-medium">Ringkasan</span>
+      <span class="text-[10px] font-medium">Ringkas</span>
     </button>
-    <button onclick="navigate('savings')" data-bnav="savings" class="bnav-item flex flex-col items-center justify-center gap-1 flex-1 py-1 text-slate-500">
+    <button onclick="navigate('savings')" data-bnav="savings" class="bnav-item flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-slate-500">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
       <span class="text-[10px] font-medium">Tabungan</span>
     </button>
-    <button onclick="navigate('transactions')" data-bnav="transactions" class="bnav-item flex flex-col items-center justify-center gap-1 flex-1 py-1 text-slate-500">
+    <button onclick="navigate('debts')" data-bnav="debts" class="bnav-item flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" /></svg>
+      <span class="text-[10px] font-medium">Piutang</span>
+    </button>
+    <button onclick="navigate('transactions')" data-bnav="transactions" class="bnav-item flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-slate-500">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm0 5.25h.007v.008H3.75V12zm0 5.25h.007v.008H3.75v-.008z" /></svg>
       <span class="text-[10px] font-medium">Transaksi</span>
     </button>
-    <button onclick="navigate('transfer')" data-bnav="transfer" class="bnav-item flex flex-col items-center justify-center gap-1 flex-1 py-1 text-slate-500">
+    <button onclick="navigate('transfer')" data-bnav="transfer" class="bnav-item flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-slate-500">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" /></svg>
       <span class="text-[10px] font-medium">Transfer</span>
     </button>
-    <button onclick="navigate('categories')" data-bnav="categories" class="bnav-item flex flex-col items-center justify-center gap-1 flex-1 py-1 text-slate-500">
+    <button onclick="navigate('categories')" data-bnav="categories" class="bnav-item flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-slate-500">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" /></svg>
       <span class="text-[10px] font-medium">Kategori</span>
     </button>
@@ -578,6 +716,149 @@
     </div>
   </div>
 
+  <!-- Modal: Tambah / Edit Kontak (v0.3.0) -->
+  <div id="contact-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="contact-modal-title" class="font-bold text-zinc-900">Tambah Kontak</h3>
+        <button onclick="closeContactModal()" class="p-1 rounded-lg text-slate-400 hover:text-zinc-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <form onsubmit="handleContactSubmit(event)" class="p-5 space-y-4">
+        <input type="hidden" id="contact-edit-id" value="" />
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nama Kontak</label>
+          <input id="contact-name-input" required maxlength="80" type="text" placeholder="Contoh: Budi, Siti" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Catatan (Opsional)</label>
+          <textarea id="contact-notes-input" rows="2" placeholder="Contoh: Teman kantor / kos" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeContactModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah / Edit Debt / Receivable (v0.3.0) -->
+  <div id="debt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg my-auto overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 id="debt-modal-title" class="font-bold text-zinc-900">Catat Hutang / Piutang</h3>
+          <p class="text-[11px] text-slate-500">Sesuai schema <code class="font-mono">DebtCreate / DebtUpdate</code></p>
+        </div>
+        <button onclick="closeDebtModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-zinc-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <form onsubmit="handleDebtSubmit(event)" class="p-5 space-y-4">
+        <input type="hidden" id="debt-edit-id" value="" />
+        <div id="debt-type-row" class="grid grid-cols-2 gap-2">
+          <button type="button" id="d-type-receivable" onclick="setDebtModalType('Receivable')" class="py-2.5 rounded-xl text-xs font-semibold border transition">Piutang / Talangan (Receivable)</button>
+          <button type="button" id="d-type-debt" onclick="setDebtModalType('Debt')" class="py-2.5 rounded-xl text-xs font-semibold border transition">Hutang (Debt)</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Kontak</label>
+            <select id="debt-contact" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none text-xs font-medium"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Kategori (Opsional)</label>
+            <select id="debt-category" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none text-xs font-medium"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nama Barang / Keperluan</label>
+          <input id="debt-item-name" required maxlength="100" type="text" placeholder="Contoh: Titip Kopi / Talangan Belanja" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm" />
+        </div>
+
+        <div id="debt-finance-row" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Wallet Asal</label>
+            <select id="debt-source-wallet" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none text-xs font-medium"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nominal (IDR)</label>
+            <input id="debt-amount" required oninput="formatCurrencyInput(this)" type="text" inputmode="numeric" placeholder="0" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm font-bold tabular-nums" />
+          </div>
+        </div>
+
+        <p id="debt-type-hint" class="text-[11px] px-3 py-2 rounded-xl bg-sky-50 text-sky-800 border border-sky-200/70">
+          Piutang/Talangan: saldo wallet asal akan <strong>berkurang</strong> sebesar nominal saat dicatat.
+        </p>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Catatan (Opsional)</label>
+          <textarea id="debt-notes" rows="2" placeholder="Detail barang, tenggat waktu, dll..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-sm"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeDebtModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" id="debt-submit-btn" class="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 shadow-sm">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Settle Debt / Receivable (v0.3.0) -->
+  <div id="settle-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md my-auto overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-zinc-900">Pelunasan Hutang / Piutang</h3>
+          <p id="settle-subtitle" class="text-[11px] text-slate-500"></p>
+        </div>
+        <button onclick="closeSettleModal()" class="p-1 rounded-lg text-slate-400 hover:text-zinc-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <form onsubmit="handleSettleSubmit(event)" class="p-5 space-y-4">
+        <input type="hidden" id="settle-debt-id" value="" />
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-slate-500">Nominal Pokok</p>
+            <p id="settle-base-amount" class="text-base font-bold text-zinc-900 tabular-nums">Rp 0</p>
+          </div>
+          <span id="settle-type-badge"></span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Wallet Tujuan Pelunasan (Boleh Berbeda)</label>
+          <select id="settle-target-wallet" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none text-xs font-medium"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nominal Dibayar / Diterima (IDR)</label>
+          <input id="settle-paid-amount" required oninput="formatCurrencyInput(this); updateSettlePreview();" type="text" inputmode="numeric" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-zinc-900 outline-none text-base font-bold tabular-nums" />
+        </div>
+
+        <div id="settle-diff-box" class="rounded-xl p-3.5 border text-xs space-y-1 bg-slate-50 border-slate-200 text-slate-700">
+          <div class="flex items-center justify-between">
+            <span class="font-medium">Selisih (paid &minus; amount):</span>
+            <span id="settle-diff-value" class="font-bold tabular-nums">Rp 0</span>
+          </div>
+          <p id="settle-diff-explain" class="text-[11px] leading-relaxed">Lunas pas tanpa selisih.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Catatan Pelunasan (Opsional)</label>
+          <input id="settle-notes" type="text" placeholder="Contoh: Diganti uang cash, sisanya kembalian" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none text-sm" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeSettleModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" id="settle-submit-btn" class="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800">Konfirmasi Lunas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal: Tambah / Edit Wallet -->
   <div id="wallet-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm overflow-hidden">
@@ -605,7 +886,7 @@
     </div>
   </div>
 
-  <!-- Modal: Tambah / Edit Saving (no initial balance in v0.2.1 SavingCreate) -->
+  <!-- Modal: Tambah / Edit Saving -->
   <div id="saving-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -761,7 +1042,7 @@
 
   <script>
     // =========================================================================
-    // Config & State (v0.2.1)
+    // Config & State (v0.3.0)
     // =========================================================================
     const STORAGE_URL = 'titania_api_url';
     const STORAGE_MOCK = 'titania_mock_mode';
@@ -771,21 +1052,27 @@
       baseUrl: localStorage.getItem(STORAGE_URL) || DEFAULT_API_URL,
       mockMode: localStorage.getItem(STORAGE_MOCK) === 'true',
       currentView: 'dashboard',
+      debtsTab: 'list',
       modalType: 'Expense',
+      debtModalType: 'Receivable',
       modalRating: null,
       allocDir: 'deposit',
       catTab: 'Expense',
       aiMode: 'daily',
-      apiVersion: '0.2.1',
+      apiVersion: '0.3.0',
       balance: {
         total: 0,
         saving_total: 0,
         locked_total: 0,
-        free_to_spend: 0
+        free_to_spend: 0,
+        pending_receivables: 0,
+        pending_debts: 0
       },
       wallets: [],
       savings: [],
       categories: [],
+      contacts: [],
+      debts: [],
       transactions: [],
       summary: null,
       aiLogs: []
@@ -811,7 +1098,26 @@
         { id: 2, name: 'Makan Siang', type: 'Expense', parent_id: 1 },
         { id: 3, name: 'Kopi & Jajan', type: 'Expense', parent_id: 1 },
         { id: 4, name: 'Gaji', type: 'Income', parent_id: null },
-        { id: 5, name: 'Refund Pesanan', type: 'Refund', parent_id: null }
+        { id: 5, name: 'Refund Pesanan', type: 'Refund', parent_id: null },
+        { id: 6, name: 'Titipan Belanja', type: 'Expense', parent_id: null }
+      ],
+      contacts: [
+        { id: 1, name: 'Budi', notes: 'Teman kantor', created_at: '2026-12-10T09:00:00Z' },
+        { id: 2, name: 'Siti', notes: 'Tetangga kos', created_at: '2026-12-15T14:20:00Z' }
+      ],
+      debts: [
+        {
+          id: 1, contact_id: 1, category_id: 6, type: 'Receivable', item_name: 'Titip Kopi / Belanja',
+          amount: '28456.00', source_wallet_id: 2, paid_amount: null, target_wallet_id: null, difference: null,
+          status: 'Pending', notes: 'Ditalangi via GoPay, janji ganti cash',
+          created_at: '2026-12-27T10:15:00Z', settled_at: null
+        },
+        {
+          id: 2, contact_id: 2, category_id: 6, type: 'Debt', item_name: 'Patungan Galon & Gas',
+          amount: '50000.00', source_wallet_id: 1, paid_amount: null, target_wallet_id: null, difference: null,
+          status: 'Pending', notes: 'Jatuh tempo akhir bulan',
+          created_at: '2026-12-26T18:00:00Z', settled_at: null
+        }
       ],
       transactions: [
         { id: 101, wallet_id: 2, category_id: 4, type: 'Income', amount: '1000000.00', name: 'Gaji Bulanan', notes: 'Transfer', rating: 5, created_at: '2026-12-01T08:00:00Z' },
@@ -819,12 +1125,39 @@
         { id: 103, wallet_id: 2, category_id: 5, type: 'Refund', amount: '25000.00', name: 'Refund Batal', notes: 'Driver cancel', rating: 4, created_at: '2026-12-22T13:05:00Z' }
       ],
       aiLogs: [
-        { id: 1, mode: 'daily', model_used: 'gemini-3.5-flash-lite', prompt: 'Ringkasan harian', response: 'Dana di GoPay total Rp 1.000.000 dengan Rp 200.000 terkunci untuk Skincare, sehingga bebas pakai Rp 800.000.', created_at: '2026-12-27T20:00:00Z' }
+        { id: 1, mode: 'daily', model_used: 'gemini-3.5-flash-lite', prompt: 'Ringkasan harian', response: 'Dana di GoPay total Rp 1.000.000 dengan Rp 200.000 terkunci untuk Skincare, sehingga bebas pakai Rp 800.000. Ada piutang pending Rp 28.456 (Budi) dan hutang pending Rp 50.000 (Siti).', created_at: '2026-12-27T20:00:00Z' }
       ]
     };
 
     let summaryChart = null;
     let categoryChart = null;
+
+    // =========================================================================
+    // Custom Confirm Dialog (replaces window.confirm)
+    // =========================================================================
+    function askConfirm(message) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('confirm-modal');
+        const msgEl = document.getElementById('confirm-message');
+        const okBtn = document.getElementById('confirm-ok');
+        const cancelBtn = document.getElementById('confirm-cancel');
+        msgEl.textContent = message;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          resolve(result);
+        };
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+      });
+    }
 
     // =========================================================================
     // Helpers
@@ -857,6 +1190,10 @@
       const w = state.wallets.find(x => x.id === Number(id));
       return w ? w.name : `Wallet #${id}`;
     }
+    function contactName(id) {
+      const c = state.contacts.find(x => x.id === Number(id));
+      return c ? c.name : `Kontak #${id}`;
+    }
     function categoryFullName(id) {
       if (id === null || id === undefined) return '—';
       const c = state.categories.find(x => x.id === Number(id));
@@ -886,6 +1223,12 @@
       if (type === 'Transfer In') return `<span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-semibold bg-teal-50 text-teal-700">Transfer In</span>`;
       if (type === 'Transfer Out') return `<span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-700">Transfer Out</span>`;
       return `<span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 text-rose-700">Expense</span>`;
+    }
+
+    function debtTypeBadgeHTML(type) {
+      return type === 'Receivable'
+        ? `<span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/70">Piutang / Talangan</span>`
+        : `<span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/70">Hutang</span>`;
     }
 
     function showToast(msg, type = 'success') {
@@ -923,7 +1266,6 @@
     }
 
     function recomputeMockBalance() {
-      // Recompute locked per wallet from savings allocations
       const lockedPerWallet = {};
       state.wallets.forEach(w => { lockedPerWallet[w.id] = 0; });
       let savingTotal = 0;
@@ -950,11 +1292,20 @@
         total += bal;
       });
 
+      const pendingReceivables = state.debts
+        .filter(d => d.status === 'Pending' && d.type === 'Receivable')
+        .reduce((a, b) => a + num(b.amount), 0);
+      const pendingDebts = state.debts
+        .filter(d => d.status === 'Pending' && d.type === 'Debt')
+        .reduce((a, b) => a + num(b.amount), 0);
+
       state.balance = {
         total,
         saving_total: savingTotal,
         locked_total: lockedTotal,
-        free_to_spend: total - lockedTotal
+        free_to_spend: total - lockedTotal,
+        pending_receivables: pendingReceivables,
+        pending_debts: pendingDebts
       };
     }
 
@@ -963,13 +1314,14 @@
     // =========================================================================
     function navigate(view) {
       state.currentView = view;
-      ['dashboard', 'savings', 'transactions', 'transfer', 'categories', 'ai'].forEach(v => {
+      ['dashboard', 'savings', 'debts', 'transactions', 'transfer', 'categories', 'ai'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
       });
       document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('nav-active', btn.dataset.nav === view));
       document.querySelectorAll('.bnav-item').forEach(btn => btn.classList.toggle('bottom-nav-active', btn.dataset.bnav === view));
       if (view === 'dashboard') renderDashboard();
       if (view === 'savings') renderSavings();
+      if (view === 'debts') { renderDebts(); renderContacts(); }
       if (view === 'transactions') renderTransactionsTable();
       if (view === 'transfer') updateTransferPreview();
       if (view === 'categories') renderCategories();
@@ -1041,6 +1393,8 @@
         daily_avg_expense: days ? total_expense / days : 0,
         median_expense: med(exp),
         max_expense: exp.length ? Math.max(...exp) : 0,
+        pending_receivables: state.balance.pending_receivables,
+        pending_debts: state.balance.pending_debts,
         by_category: Object.values(catMap).sort((a, b) => b.total - a.total)
       };
     }
@@ -1052,6 +1406,8 @@
           state.wallets = structuredClone(MOCK_SEED.wallets);
           state.savings = structuredClone(MOCK_SEED.savings);
           state.categories = structuredClone(MOCK_SEED.categories);
+          state.contacts = structuredClone(MOCK_SEED.contacts);
+          state.debts = structuredClone(MOCK_SEED.debts);
           state.transactions = structuredClone(MOCK_SEED.transactions);
           state.aiLogs = structuredClone(MOCK_SEED.aiLogs);
         }
@@ -1064,9 +1420,11 @@
       }
 
       try {
-        const [balRes, catsRes, histRes, sumRes] = await Promise.all([
+        const [balRes, catsRes, contactsRes, debtsRes, histRes, sumRes] = await Promise.all([
           apiFetch('/balance'),
           apiFetch('/categories'),
+          apiFetch('/contacts'),
+          apiFetch('/debts'),
           apiFetch('/history?limit=100&offset=0'),
           apiFetch(`/summary?days=${days}`)
         ]);
@@ -1074,11 +1432,15 @@
           total: num(balRes.total),
           saving_total: num(balRes.saving_total),
           locked_total: num(balRes.locked_total),
-          free_to_spend: num(balRes.free_to_spend)
+          free_to_spend: num(balRes.free_to_spend),
+          pending_receivables: num(balRes.pending_receivables),
+          pending_debts: num(balRes.pending_debts)
         };
         state.wallets = balRes.wallets || [];
         state.savings = balRes.savings || [];
         state.categories = catsRes || [];
+        state.contacts = contactsRes || [];
+        state.debts = debtsRes || [];
         state.transactions = histRes || [];
         state.summary = sumRes;
         populateDropdowns();
@@ -1123,6 +1485,26 @@
       }
     }
 
+    async function fetchDebtsFromApi() {
+      if (state.mockMode) return renderDebts();
+      const type = document.getElementById('debt-filter-type').value;
+      const status = document.getElementById('debt-filter-status').value;
+      const contactId = document.getElementById('debt-filter-contact').value;
+      const catId = document.getElementById('debt-filter-category').value;
+      const params = new URLSearchParams();
+      if (type) params.set('type', type);
+      if (status) params.set('status', status);
+      if (contactId) params.set('contact_id', contactId);
+      if (catId) params.set('category_id', catId);
+
+      try {
+        state.debts = await apiFetch(`/debts${params.toString() ? `?${params.toString()}` : ''}`);
+        renderDebts();
+      } catch (err) {
+        showToast(`Gagal memuat hutang/piutang: ${err.message}`, 'error');
+      }
+    }
+
     function populateDropdowns() {
       const wOpts = state.wallets.map(w =>
         `<option value="${w.id}">${esc(w.name)} — Bebas: ${formatIDR(w.available_balance ?? w.balance)}</option>`
@@ -1131,11 +1513,21 @@
       const cFilter = `<option value="">Semua Kategori</option>` + state.categories.map(c =>
         `<option value="${c.id}">[${esc(c.type)}] ${esc(categoryFullName(c.id))}</option>`
       ).join('');
+      const ctOpts = state.contacts.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+      const ctFilter = `<option value="">Semua Kontak</option>` + ctOpts;
 
       document.getElementById('filter-wallet').innerHTML = wFilter;
       document.getElementById('filter-category').innerHTML = cFilter;
+      document.getElementById('debt-filter-contact').innerHTML = ctFilter;
+      document.getElementById('debt-filter-category').innerHTML = cFilter;
+
       document.getElementById('tx-wallet').innerHTML = wOpts || `<option value="">Belum ada wallet</option>`;
       document.getElementById('alloc-wallet').innerHTML = wOpts || `<option value="">Belum ada wallet</option>`;
+      document.getElementById('debt-source-wallet').innerHTML = wOpts || `<option value="">Belum ada wallet</option>`;
+      document.getElementById('settle-target-wallet').innerHTML = wOpts || `<option value="">Belum ada wallet</option>`;
+      document.getElementById('debt-contact').innerHTML = ctOpts || `<option value="">Belum ada kontak</option>`;
+      document.getElementById('debt-category').innerHTML = `<option value="">Tanpa Kategori</option>` +
+        state.categories.map(c => `<option value="${c.id}">[${esc(c.type)}] ${esc(categoryFullName(c.id))}</option>`).join('');
 
       const tfFrom = document.getElementById('tf-from');
       const tfTo = document.getElementById('tf-to');
@@ -1162,7 +1554,6 @@
         });
       });
 
-      // Fallback in case any sub has parent outside filtered list
       list.filter(c => c.parent_id && !parents.some(p => p.id === c.parent_id)).forEach(c => {
         options.push(`<option value="${c.id}">${esc(c.name)}</option>`);
       });
@@ -1173,8 +1564,16 @@
     }
 
     function renderAll() {
+      const pendingCount = state.debts.filter(d => d.status === 'Pending').length;
+      const badge = document.getElementById('sidebar-pending-badge');
+      badge.textContent = pendingCount;
+      badge.classList.toggle('hidden', pendingCount === 0);
+      document.getElementById('contacts-count-badge').textContent = state.contacts.length;
+
       renderDashboard();
       renderSavings();
+      renderDebts();
+      renderContacts();
       renderTransactionsTable();
       renderCategories();
       updateTransferPreview();
@@ -1195,6 +1594,9 @@
       document.getElementById('kpi-locked').textContent = formatIDR(b.locked_total);
       document.getElementById('kpi-saving-count').textContent = `${state.savings.length} pos tabungan`;
 
+      document.getElementById('kpi-pending-receivables').textContent = formatIDR(b.pending_receivables ?? sum.pending_receivables ?? 0);
+      document.getElementById('kpi-pending-debts').textContent = formatIDR(b.pending_debts ?? sum.pending_debts ?? 0);
+
       document.getElementById('kpi-days-label').textContent = sum.days;
       document.getElementById('stat-days-label').textContent = sum.days;
 
@@ -1209,7 +1611,6 @@
       document.getElementById('stat-max').textContent = formatIDR(sum.max_expense);
       document.getElementById('stat-refund').textContent = formatIDR(sum.total_refund);
 
-      // Wallet cards (Total Fisik vs Boleh Dipakai vs Terkunci)
       const grid = document.getElementById('wallets-grid');
       if (!state.wallets.length) {
         grid.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
@@ -1275,7 +1676,6 @@
         }).join('');
       }
 
-      // Recent list
       const recent = state.transactions.slice(0, 5);
       document.getElementById('dash-recent-list').innerHTML = recent.map(t => {
         const adding = isPositiveType(t.type);
@@ -1348,7 +1748,7 @@
     }
 
     // =========================================================================
-    // Render: Savings (with Wallet Allocation Breakdown)
+    // Render: Savings
     // =========================================================================
     function renderSavings() {
       document.getElementById('sav-kpi-total').textContent = formatIDR(state.balance.saving_total);
@@ -1394,7 +1794,6 @@
 
               <p class="text-2xl font-bold text-zinc-900 mt-4 tabular-nums">${formatIDR(bal)}</p>
 
-              <!-- Allocation breakdown by wallet -->
               <div class="mt-3 flex flex-wrap gap-1.5">
                 ${allocs.length
                   ? allocs.map(a => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-zinc-700 border border-slate-200">${esc(a.wallet_name)}: <strong class="tabular-nums">${formatIDR(a.balance)}</strong></span>`).join('')
@@ -1421,6 +1820,498 @@
           </div>
         `;
       }).join('');
+    }
+
+    // =========================================================================
+    // Debts, Receivables & Contacts (NEW v0.3.0)
+    // =========================================================================
+    function setDebtsTab(tab) {
+      state.debtsTab = tab;
+      document.getElementById('debts-panel-list').classList.toggle('hidden', tab !== 'list');
+      document.getElementById('debts-panel-contacts').classList.toggle('hidden', tab !== 'contacts');
+      const active = 'py-2 rounded-lg text-xs font-semibold transition bg-white text-zinc-900 shadow-sm';
+      const inactive = 'py-2 rounded-lg text-xs font-semibold transition text-slate-500 hover:text-zinc-900';
+      document.getElementById('debts-tab-list').className = tab === 'list' ? active : inactive;
+      document.getElementById('debts-tab-contacts').className = tab === 'contacts' ? active : inactive;
+    }
+
+    function setDebtFilterQuick(type, status) {
+      setDebtsTab('list');
+      document.getElementById('debt-filter-type').value = type;
+      document.getElementById('debt-filter-status').value = status;
+      fetchDebtsFromApi();
+    }
+
+    function renderDebts() {
+      document.getElementById('debt-kpi-receivables').textContent = formatIDR(state.balance.pending_receivables);
+      document.getElementById('debt-kpi-debts').textContent = formatIDR(state.balance.pending_debts);
+
+      const typeF = document.getElementById('debt-filter-type').value;
+      const statusF = document.getElementById('debt-filter-status').value;
+      const contactF = document.getElementById('debt-filter-contact').value;
+      const catF = document.getElementById('debt-filter-category').value;
+
+      const filtered = state.debts.filter(d => {
+        if (state.mockMode && typeF && d.type !== typeF) return false;
+        if (state.mockMode && statusF && d.status !== statusF) return false;
+        if (state.mockMode && contactF && String(d.contact_id) !== contactF) return false;
+        if (state.mockMode && catF && String(d.category_id) !== catF) return false;
+        return true;
+      });
+
+      const container = document.getElementById('debts-list');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+          <p class="text-sm font-semibold text-zinc-700">Tidak ada catatan hutang / piutang</p>
+          <p class="text-xs text-slate-500 mt-1">Ubah filter atau klik "+ Catat Hutang/Piutang" untuk menambahkan.</p>
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(d => {
+        const isPaid = d.status === 'Paid';
+        const diff = num(d.difference);
+        const diffStr = diff > 0 ? `+${formatIDR(diff)}` : formatIDR(diff);
+        const diffColor = diff === 0 ? 'text-slate-600' : (d.type === 'Receivable' ? (diff > 0 ? 'text-emerald-600' : 'text-rose-600') : (diff > 0 ? 'text-rose-600' : 'text-emerald-600'));
+        return `
+          <div class="bg-white rounded-2xl border ${isPaid ? 'border-emerald-200/70' : 'border-slate-200/80'} p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${debtTypeBadgeHTML(d.type)}
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${isPaid ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${esc(d.status)}</span>
+                  </div>
+                  <h3 class="text-sm font-bold text-zinc-900 mt-2 truncate">${esc(d.item_name)}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    <strong class="text-zinc-800">${esc(contactName(d.contact_id))}</strong>
+                    ${d.category_id ? ` &middot; ${esc(categoryFullName(d.category_id))}` : ''}
+                  </p>
+                </div>
+                <p class="text-lg font-bold tabular-nums shrink-0 ${d.type === 'Receivable' ? 'text-sky-600' : 'text-rose-600'}">${formatIDR(d.amount)}</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                <span>Asal:</span>
+                ${walletBadgeHTML(walletName(d.source_wallet_id))}
+                <span>&middot;</span>
+                <span>${formatDate(d.created_at)}</span>
+              </div>
+
+              ${d.notes ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2 whitespace-pre-line">${esc(d.notes)}</p>` : ''}
+
+              ${isPaid ? `
+                <div class="rounded-xl bg-emerald-50/60 border border-emerald-200/70 p-3 text-xs space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-600">Dibayar / Diterima</span>
+                    <span class="font-bold text-zinc-900 tabular-nums">${formatIDR(d.paid_amount)}</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-600">Wallet Tujuan</span>
+                    <span class="font-semibold text-zinc-800">${esc(walletName(d.target_wallet_id))}</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-600">Selisih</span>
+                    <span class="font-bold tabular-nums ${diffColor}">${diffStr}</span>
+                  </div>
+                  <p class="text-[10px] text-slate-500 pt-1 border-t border-emerald-200/50">Lunas pada ${formatDateTime(d.settled_at)}</p>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+              ${!isPaid ? `<button onclick="openSettleModal(${d.id})" class="flex-1 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition">Lunasi</button>` : ''}
+              <button onclick="openDebtModal(${d.id})" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-semibold text-zinc-700 transition">Edit</button>
+              ${!isPaid ? `<button onclick="deleteDebt(${d.id})" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-600 transition">Hapus</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderContacts() {
+      const tbody = document.getElementById('contacts-table-body');
+      const empty = document.getElementById('contacts-empty');
+      if (!state.contacts.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = state.contacts.map(c => {
+        const pendingRec = state.debts.filter(d => d.contact_id === c.id && d.status === 'Pending' && d.type === 'Receivable');
+        const pendingDebt = state.debts.filter(d => d.contact_id === c.id && d.status === 'Pending' && d.type === 'Debt');
+        const recTotal = pendingRec.reduce((a, b) => a + num(b.amount), 0);
+        const debtTotal = pendingDebt.reduce((a, b) => a + num(b.amount), 0);
+
+        return `
+          <tr class="hover:bg-slate-50/70 transition">
+            <td class="py-3 px-4">
+              <p class="font-semibold text-zinc-900">${esc(c.name)}</p>
+              <p class="text-[11px] text-slate-500">${esc(c.notes || '—')}</p>
+            </td>
+            <td class="py-3 px-4">
+              <p class="text-xs font-bold tabular-nums ${recTotal > 0 ? 'text-sky-600' : 'text-slate-400'}">${formatIDR(recTotal)}</p>
+              <p class="text-[10px] text-slate-400">${pendingRec.length} catatan</p>
+            </td>
+            <td class="py-3 px-4">
+              <p class="text-xs font-bold tabular-nums ${debtTotal > 0 ? 'text-rose-600' : 'text-slate-400'}">${formatIDR(debtTotal)}</p>
+              <p class="text-[10px] text-slate-400">${pendingDebt.length} catatan</p>
+            </td>
+            <td class="py-3 px-4 hidden sm:table-cell text-xs text-slate-500">${formatDate(c.created_at)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <button onclick="openContactModal(${c.id})" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100">Edit</button>
+              <button onclick="deleteContact(${c.id})" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Contact CRUD
+    function openContactModal(editId = null) {
+      if (editId) {
+        const c = state.contacts.find(x => x.id === editId);
+        if (!c) return;
+        document.getElementById('contact-modal-title').textContent = 'Edit Kontak';
+        document.getElementById('contact-edit-id').value = c.id;
+        document.getElementById('contact-name-input').value = c.name;
+        document.getElementById('contact-notes-input').value = c.notes || '';
+      } else {
+        document.getElementById('contact-modal-title').textContent = 'Tambah Kontak';
+        document.getElementById('contact-edit-id').value = '';
+        document.getElementById('contact-name-input').value = '';
+        document.getElementById('contact-notes-input').value = '';
+      }
+      const m = document.getElementById('contact-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeContactModal() {
+      const m = document.getElementById('contact-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    async function handleContactSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('contact-edit-id').value;
+      const name = document.getElementById('contact-name-input').value.trim();
+      const notes = document.getElementById('contact-notes-input').value.trim() || null;
+      if (!name) return;
+
+      if (state.mockMode) {
+        if (editId) {
+          const c = state.contacts.find(x => x.id === Number(editId));
+          if (c) { c.name = name; c.notes = notes; }
+        } else {
+          state.contacts.push({ id: Date.now(), name, notes, created_at: new Date().toISOString() });
+        }
+        closeContactModal();
+        populateDropdowns();
+        renderAll();
+        return showToast(editId ? 'Kontak diperbarui (Demo)' : `Kontak "${name}" ditambahkan (Demo)`);
+      }
+
+      try {
+        if (editId) {
+          await apiFetch(`/contacts/${editId}`, { method: 'PATCH', body: JSON.stringify({ name, notes }) });
+          showToast('Kontak diperbarui');
+        } else {
+          await apiFetch('/contacts', { method: 'POST', body: JSON.stringify({ name, notes }) });
+          showToast(`Kontak "${name}" ditambahkan`);
+        }
+        closeContactModal();
+        await syncAllData();
+      } catch (err) {
+        showToast(`Gagal simpan kontak: ${err.message}`, 'error');
+      }
+    }
+    async function deleteContact(id) {
+      const ok = await askConfirm('Hapus kontak ini? Kontak yang masih dipakai di catatan hutang/piutang tidak dapat dihapus.');
+      if (!ok) return;
+      if (state.mockMode) {
+        if (state.debts.some(d => d.contact_id === id)) {
+          return showToast('Kontak masih digunakan di catatan hutang/piutang', 'error');
+        }
+        state.contacts = state.contacts.filter(x => x.id !== id);
+        populateDropdowns();
+        renderAll();
+        return showToast('Kontak dihapus (Demo)');
+      }
+      try {
+        await apiFetch(`/contacts/${id}`, { method: 'DELETE' });
+        showToast('Kontak dihapus');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Gagal hapus kontak: ${err.message}`, 'error');
+      }
+    }
+
+    // Debt CRUD
+    function setDebtModalType(type) {
+      state.debtModalType = type;
+      const base = 'py-2.5 rounded-xl text-xs font-semibold border transition bg-white border-slate-200 text-slate-600 hover:bg-slate-50';
+      document.getElementById('d-type-receivable').className = type === 'Receivable' ? 'py-2.5 rounded-xl text-xs font-semibold border transition bg-sky-50 border-sky-200 text-sky-700' : base;
+      document.getElementById('d-type-debt').className = type === 'Debt' ? 'py-2.5 rounded-xl text-xs font-semibold border transition bg-rose-50 border-rose-200 text-rose-700' : base;
+      const hint = document.getElementById('debt-type-hint');
+      if (type === 'Receivable') {
+        hint.className = 'text-[11px] px-3 py-2 rounded-xl bg-sky-50 text-sky-800 border border-sky-200/70';
+        hint.innerHTML = 'Piutang/Talangan: saldo wallet asal akan <strong>berkurang</strong> sebesar nominal saat dicatat.';
+      } else {
+        hint.className = 'text-[11px] px-3 py-2 rounded-xl bg-rose-50 text-rose-800 border border-rose-200/70';
+        hint.innerHTML = 'Hutang: saldo wallet asal akan <strong>bertambah</strong> sebesar nominal saat dicatat.';
+      }
+    }
+
+    function openDebtModal(editId = null) {
+      populateDropdowns();
+      const typeRow = document.getElementById('debt-type-row');
+      const finRow = document.getElementById('debt-finance-row');
+      const hint = document.getElementById('debt-type-hint');
+
+      if (editId) {
+        const d = state.debts.find(x => x.id === editId);
+        if (!d) return;
+        document.getElementById('debt-modal-title').textContent = 'Edit Hutang / Piutang';
+        document.getElementById('debt-edit-id').value = d.id;
+        document.getElementById('debt-contact').value = d.contact_id;
+        document.getElementById('debt-category').value = d.category_id ?? '';
+        document.getElementById('debt-item-name').value = d.item_name;
+        document.getElementById('debt-notes').value = d.notes || '';
+        typeRow.classList.add('hidden');
+        finRow.classList.add('hidden');
+        hint.classList.add('hidden');
+        document.getElementById('debt-amount').required = false;
+        document.getElementById('debt-source-wallet').required = false;
+      } else {
+        document.getElementById('debt-modal-title').textContent = 'Catat Hutang / Piutang';
+        document.getElementById('debt-edit-id').value = '';
+        document.getElementById('debt-item-name').value = '';
+        document.getElementById('debt-amount').value = '';
+        document.getElementById('debt-notes').value = '';
+        document.getElementById('debt-category').value = '';
+        setDebtModalType('Receivable');
+        typeRow.classList.remove('hidden');
+        finRow.classList.remove('hidden');
+        hint.classList.remove('hidden');
+        document.getElementById('debt-amount').required = true;
+        document.getElementById('debt-source-wallet').required = true;
+      }
+      const m = document.getElementById('debt-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeDebtModal() {
+      const m = document.getElementById('debt-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    async function handleDebtSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('debt-edit-id').value;
+      const contact_id = Number(document.getElementById('debt-contact').value);
+      const catVal = document.getElementById('debt-category').value;
+      const category_id = catVal ? Number(catVal) : null;
+      const item_name = document.getElementById('debt-item-name').value.trim();
+      const notes = document.getElementById('debt-notes').value.trim() || null;
+
+      if (!contact_id) return showToast('Tambahkan kontak terlebih dahulu', 'error');
+
+      if (editId) {
+        const updatePayload = { contact_id, category_id, item_name, notes };
+        if (state.mockMode) {
+          const d = state.debts.find(x => x.id === Number(editId));
+          if (d) Object.assign(d, updatePayload);
+          closeDebtModal();
+          renderAll();
+          return showToast('Catatan diperbarui (Demo)');
+        }
+        try {
+          await apiFetch(`/debts/${editId}`, { method: 'PATCH', body: JSON.stringify(updatePayload) });
+          closeDebtModal();
+          showToast('Catatan diperbarui');
+          await syncAllData();
+        } catch (err) {
+          showToast(`Gagal memperbarui: ${err.message}`, 'error');
+        }
+        return;
+      }
+
+      const source_wallet_id = Number(document.getElementById('debt-source-wallet').value);
+      const amount = parseCurrency(document.getElementById('debt-amount').value);
+      if (!source_wallet_id) return showToast('Pilih wallet asal', 'error');
+      if (amount <= 0) return showToast('Nominal harus lebih dari 0', 'error');
+
+      const createPayload = { contact_id, category_id, source_wallet_id, type: state.debtModalType, item_name, amount, notes };
+
+      if (state.mockMode) {
+        const w = state.wallets.find(x => x.id === source_wallet_id);
+        if (!w) return showToast('Wallet tidak ditemukan', 'error');
+        if (state.debtModalType === 'Receivable') {
+          if (num(w.balance) < amount) return showToast(`Saldo ${w.name} tidak cukup`, 'error');
+          w.balance = String(num(w.balance) - amount);
+        } else {
+          w.balance = String(num(w.balance) + amount);
+        }
+        state.debts.unshift({
+          id: Date.now(), ...createPayload, amount: String(amount),
+          paid_amount: null, target_wallet_id: null, difference: null,
+          status: 'Pending', created_at: new Date().toISOString(), settled_at: null
+        });
+        recomputeMockBalance();
+        state.summary = computeLocalSummary(Number(document.getElementById('summary-days').value) || 30);
+        closeDebtModal();
+        populateDropdowns();
+        renderAll();
+        return showToast(`${state.debtModalType === 'Receivable' ? 'Piutang' : 'Hutang'} berhasil dicatat (Demo)`);
+      }
+
+      try {
+        await apiFetch('/debts', { method: 'POST', body: JSON.stringify(createPayload) });
+        closeDebtModal();
+        showToast(`${state.debtModalType === 'Receivable' ? 'Piutang' : 'Hutang'} berhasil dicatat`);
+        await syncAllData();
+      } catch (err) {
+        showToast(`Gagal mencatat: ${err.message}`, 'error');
+      }
+    }
+
+    // Settle Debt
+    function openSettleModal(debtId) {
+      const d = state.debts.find(x => x.id === debtId);
+      if (!d || d.status === 'Paid') return;
+      populateDropdowns();
+      document.getElementById('settle-debt-id').value = d.id;
+      document.getElementById('settle-subtitle').textContent = `${d.item_name} — ${contactName(d.contact_id)}`;
+      document.getElementById('settle-base-amount').textContent = formatIDR(d.amount);
+      document.getElementById('settle-type-badge').innerHTML = debtTypeBadgeHTML(d.type);
+      document.getElementById('settle-target-wallet').value = d.source_wallet_id;
+      document.getElementById('settle-paid-amount').value = new Intl.NumberFormat('id-ID').format(Math.round(num(d.amount)));
+      document.getElementById('settle-notes').value = '';
+      updateSettlePreview();
+      const m = document.getElementById('settle-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeSettleModal() {
+      const m = document.getElementById('settle-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function updateSettlePreview() {
+      const debtId = Number(document.getElementById('settle-debt-id').value);
+      const d = state.debts.find(x => x.id === debtId);
+      if (!d) return;
+      const paid = parseCurrency(document.getElementById('settle-paid-amount').value);
+      const diff = paid - num(d.amount);
+      const valEl = document.getElementById('settle-diff-value');
+      const expEl = document.getElementById('settle-diff-explain');
+      const box = document.getElementById('settle-diff-box');
+
+      valEl.textContent = (diff > 0 ? '+' : '') + formatIDR(diff);
+      if (diff === 0) {
+        box.className = 'rounded-xl p-3.5 border text-xs space-y-1 bg-slate-50 border-slate-200 text-slate-700';
+        expEl.textContent = 'Lunas pas tanpa selisih tambahan.';
+      } else if (d.type === 'Receivable') {
+        if (diff > 0) {
+          box.className = 'rounded-xl p-3.5 border text-xs space-y-1 bg-emerald-50 border-emerald-200 text-emerald-800';
+          expEl.innerHTML = `Selisih lebih <strong>+${formatIDR(diff)}</strong> akan dicatat otomatis sebagai <strong>Income</strong> (kembalian/lebih).`;
+        } else {
+          box.className = 'rounded-xl p-3.5 border text-xs space-y-1 bg-rose-50 border-rose-200 text-rose-800';
+          expEl.innerHTML = `Selisih kurang <strong>${formatIDR(diff)}</strong> akan dicatat otomatis sebagai <strong>Expense</strong> (kekurangan/ikhlas).`;
+        }
+      } else {
+        if (diff > 0) {
+          box.className = 'rounded-xl p-3.5 border text-xs space-y-1 bg-rose-50 border-rose-200 text-rose-800';
+          expEl.innerHTML = `Bayar lebih <strong>+${formatIDR(diff)}</strong> akan dicatat otomatis sebagai <strong>Expense</strong> (bunga/denda/tip).`;
+        } else {
+          box.className = 'rounded-xl p-3.5 border text-xs space-y-1 bg-emerald-50 border-emerald-200 text-emerald-800';
+          expEl.innerHTML = `Bayar kurang <strong>${formatIDR(diff)}</strong> akan dicatat otomatis sebagai <strong>Income</strong> (diskon/potongan).`;
+        }
+      }
+    }
+
+    async function handleSettleSubmit(e) {
+      e.preventDefault();
+      const debtId = Number(document.getElementById('settle-debt-id').value);
+      const target_wallet_id = Number(document.getElementById('settle-target-wallet').value);
+      const paid_amount = parseCurrency(document.getElementById('settle-paid-amount').value);
+      const notes = document.getElementById('settle-notes').value.trim() || null;
+
+      if (!target_wallet_id || paid_amount <= 0) return showToast('Pilih wallet tujuan dan nominal > 0', 'error');
+
+      if (state.mockMode) {
+        const d = state.debts.find(x => x.id === debtId);
+        const tw = state.wallets.find(x => x.id === target_wallet_id);
+        if (!d || !tw) return;
+        const diff = paid_amount - num(d.amount);
+        const now = new Date().toISOString();
+
+        if (d.type === 'Receivable') {
+          tw.balance = String(num(tw.balance) + paid_amount);
+          if (diff > 0) {
+            state.transactions.unshift({ id: Date.now(), wallet_id: target_wallet_id, category_id: null, type: 'Income', amount: String(diff), name: `Selisih Lebih Titipan - ${d.item_name}`, notes: notes || d.notes, rating: null, created_at: now });
+          } else if (diff < 0) {
+            state.transactions.unshift({ id: Date.now(), wallet_id: target_wallet_id, category_id: null, type: 'Expense', amount: String(Math.abs(diff)), name: `Selisih Kurang Titipan - ${d.item_name}`, notes: notes || d.notes, rating: null, created_at: now });
+          }
+        } else {
+          if (num(tw.balance) < paid_amount) return showToast(`Saldo ${tw.name} tidak cukup`, 'error');
+          tw.balance = String(num(tw.balance) - paid_amount);
+          if (diff > 0) {
+            state.transactions.unshift({ id: Date.now(), wallet_id: target_wallet_id, category_id: null, type: 'Expense', amount: String(diff), name: `Selisih Lebih Bayar Hutang - ${d.item_name}`, notes: notes || d.notes, rating: null, created_at: now });
+          } else if (diff < 0) {
+            state.transactions.unshift({ id: Date.now(), wallet_id: target_wallet_id, category_id: null, type: 'Income', amount: String(Math.abs(diff)), name: `Selisih Kurang Bayar Hutang - ${d.item_name}`, notes: notes || d.notes, rating: null, created_at: now });
+          }
+        }
+
+        d.paid_amount = String(paid_amount);
+        d.target_wallet_id = target_wallet_id;
+        d.difference = String(diff);
+        d.status = 'Paid';
+        d.settled_at = now;
+        if (notes) d.notes = d.notes ? `${d.notes}\n[Pelunasan] ${notes}` : notes;
+
+        recomputeMockBalance();
+        state.summary = computeLocalSummary(Number(document.getElementById('summary-days').value) || 30);
+        closeSettleModal();
+        populateDropdowns();
+        renderAll();
+        return showToast('Pelunasan berhasil dicatat (Demo)');
+      }
+
+      try {
+        await apiFetch(`/debts/${debtId}/settle`, {
+          method: 'POST',
+          body: JSON.stringify({ target_wallet_id, paid_amount, notes })
+        });
+        closeSettleModal();
+        showToast('Pelunasan berhasil dicatat');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Pelunasan gagal: ${err.message}`, 'error');
+      }
+    }
+
+    async function deleteDebt(id) {
+      const ok = await askConfirm('Hapus catatan Pending ini? Efek saldo wallet asal akan dikembalikan otomatis.');
+      if (!ok) return;
+      if (state.mockMode) {
+        const d = state.debts.find(x => x.id === id);
+        if (d && d.status === 'Pending') {
+          const sw = state.wallets.find(w => w.id === d.source_wallet_id);
+          if (sw) {
+            sw.balance = String(num(sw.balance) + (d.type === 'Receivable' ? num(d.amount) : -num(d.amount)));
+          }
+        }
+        state.debts = state.debts.filter(x => x.id !== id);
+        recomputeMockBalance();
+        populateDropdowns();
+        renderAll();
+        return showToast('Catatan dihapus (Demo)');
+      }
+      try {
+        await apiFetch(`/debts/${id}`, { method: 'DELETE' });
+        showToast('Catatan dihapus');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Gagal menghapus: ${err.message}`, 'error');
+      }
     }
 
     // =========================================================================
@@ -1479,7 +2370,7 @@
     }
 
     // =========================================================================
-    // Categories CRUD (Split by Type + Sub-Category)
+    // Categories CRUD
     // =========================================================================
     function setCatTab(type) {
       state.catTab = type;
@@ -1493,7 +2384,6 @@
     }
 
     function renderCategories() {
-      // Populate parent dropdown for creation form based on active tab
       const tabCats = state.categories.filter(c => c.type === state.catTab);
       const parents = tabCats.filter(c => !c.parent_id);
       const pSel = document.getElementById('new-category-parent');
@@ -1538,7 +2428,6 @@
         });
       });
 
-      // Orphan sub-categories if any
       tabCats.filter(c => c.parent_id && !parents.some(p => p.id === c.parent_id)).forEach(c => {
         rows.push(`
           <div class="px-5 py-3 flex items-center justify-between gap-2">
@@ -1637,7 +2526,8 @@
       }
     }
     async function deleteCategory(id) {
-      if (!confirm('Hapus kategori ini?')) return;
+      const ok = await askConfirm('Hapus kategori ini?');
+      if (!ok) return;
       if (state.mockMode) {
         state.categories = state.categories.filter(x => x.id !== id);
         populateDropdowns();
@@ -1763,7 +2653,8 @@
     }
 
     async function deleteTx(id) {
-      if (!confirm('Hapus transaksi ini? Saldo wallet akan disesuaikan otomatis oleh backend.')) return;
+      const ok = await askConfirm('Hapus transaksi ini? Saldo wallet akan disesuaikan otomatis oleh backend.');
+      if (!ok) return;
       if (state.mockMode) {
         const tx = state.transactions.find(x => x.id === id);
         if (tx) {
@@ -1845,7 +2736,8 @@
       }
     }
     async function deleteWallet(id) {
-      if (!confirm('Hapus wallet ini? Wallet dengan riwayat transaksi tidak bisa dihapus.')) return;
+      const ok = await askConfirm('Hapus wallet ini? Wallet dengan riwayat transaksi tidak bisa dihapus.');
+      if (!ok) return;
       if (state.mockMode) {
         state.wallets = state.wallets.filter(x => x.id !== id);
         recomputeMockBalance();
@@ -1929,7 +2821,8 @@
       }
     }
     async function deleteSaving(id) {
-      if (!confirm('Hapus pos tabungan ini? Dana yang terkunci akan kembali menjadi bebas pakai.')) return;
+      const ok = await askConfirm('Hapus pos tabungan ini? Dana yang terkunci akan kembali menjadi bebas pakai.');
+      if (!ok) return;
       if (state.mockMode) {
         state.savings = state.savings.filter(x => x.id !== id);
         recomputeMockBalance();
@@ -2016,7 +2909,7 @@
     }
 
     // =========================================================================
-    // Transfer (with Admin Fee)
+    // Transfer
     // =========================================================================
     function updateTransferPreview() {
       const fromId = Number(document.getElementById('tf-from').value);
@@ -2151,7 +3044,7 @@
           mode: state.aiMode,
           model_used: state.aiMode === 'daily' ? 'gemini-3.5-flash-lite' : 'gemini-3.8-flash',
           prompt: question || `Audit standar (${state.aiMode})`,
-          response: `(Demo) Uang bebas pakai saat ini ${formatIDR(state.balance.free_to_spend)} dari total fisik ${formatIDR(state.balance.total)}. Tabungan terkunci sebesar ${formatIDR(state.balance.locked_total)}.`,
+          response: `(Demo) Uang bebas pakai saat ini ${formatIDR(state.balance.free_to_spend)} dari total fisik ${formatIDR(state.balance.total)}. Tabungan terkunci sebesar ${formatIDR(state.balance.locked_total)}. Piutang pending: ${formatIDR(state.balance.pending_receivables)}, Hutang pending: ${formatIDR(state.balance.pending_debts)}.`,
           created_at: new Date().toISOString()
         });
         document.getElementById('ai-question').value = '';
@@ -2189,7 +3082,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `titania-cashflow-v0.2.1.csv`;
+      a.download = `titania-cashflow-v0.3.0.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('CSV berhasil diunduh');
@@ -2215,6 +3108,8 @@
       showToast('Pengaturan disimpan', 'info');
       state.wallets = [];
       state.categories = [];
+      state.contacts = [];
+      state.debts = [];
       syncAllData();
     }
 
@@ -2224,6 +3119,7 @@
     (function init() {
       updateSwaggerLinks();
       setCatTab('Expense');
+      setDebtsTab('list');
       navigate('dashboard');
       syncAllData();
     })();
