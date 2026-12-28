@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from config import settings
 from database import get_db
-from models import AiAuditLog, Category, Saving, Transaction, Wallet
+from models import AiAuditLog, Category, Saving, SavingAllocation, Transaction, Wallet
 from schemas import AiAuditReq, AiAuditRes
 
 router = APIRouter(prefix="/ai", tags=["AI Audit"])
@@ -25,6 +25,7 @@ def _json_default(obj):
 async def _build_financial_snapshot(db: AsyncSession, days: int = 30) -> str:
     wallets = (await db.execute(select(Wallet))).scalars().all()
     savings = (await db.execute(select(Saving))).scalars().all()
+    allocs = (await db.execute(select(SavingAllocation))).scalars().all()
     categories = {c.id: c.name for c in (await db.execute(select(Category))).scalars().all()}
 
     since = datetime.now(timezone.utc) - timedelta(days=days)
@@ -37,17 +38,29 @@ async def _build_financial_snapshot(db: AsyncSession, days: int = 30) -> str:
         )
     ).scalars().all()
 
+    # Hitung total saldo per tabungan dari SavingAllocation
+    saving_balances: dict[int, Decimal] = {s.id: Decimal("0.00") for s in savings}
+    for a in allocs:
+        saving_balances[a.saving_id] = saving_balances.get(a.saving_id, Decimal("0.00")) + a.balance
+
     wallet_total = sum((w.balance for w in wallets), Decimal("0.00"))
-    locked_total = sum((s.balance for s in savings if s.is_locked), Decimal("0.00"))
-    unlocked_saving = sum((s.balance for s in savings if not s.is_locked), Decimal("0.00"))
+    locked_total = sum(
+        (saving_balances.get(s.id, Decimal("0.00")) for s in savings if s.is_locked),
+        Decimal("0.00"),
+    )
 
     snapshot = {
         "wallet_total": wallet_total,
         "locked_saving_total": locked_total,
-        "free_to_spend": wallet_total + unlocked_saving,
+        "free_to_spend": wallet_total - locked_total,
         "wallets": [{"name": w.name, "balance": w.balance} for w in wallets],
         "savings": [
-            {"name": s.name, "balance": s.balance, "is_locked": s.is_locked, "target": s.target}
+            {
+                "name": s.name,
+                "balance": saving_balances.get(s.id, Decimal("0.00")),
+                "is_locked": s.is_locked,
+                "target": s.target,
+            }
             for s in savings
         ],
         "recent_transactions": [
