@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+#### [0.3.1] - 2026-12-30
+##### Fixed
+* Enable `pool_pre_ping=True` and `pool_recycle=3600` in async SQLAlchemy engine to prevent stale database connection errors on first request after idle.
+
 ## [0.3.0] - 2026-12-29
 ### Added
 - Dynamic `contacts` table and router for tracking people involved in receivables and debts.

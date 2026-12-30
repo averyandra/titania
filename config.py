@@ -2,7 +2,7 @@ from pydantic_settings import SettingsConfigDict, BaseSettings
 
 
 class Settings(BaseSettings):
-    app_version: str = "0.3.0"
+    app_version: str = "0.3.1"
     debug: bool = False
     db_user: str
     db_pass: str
